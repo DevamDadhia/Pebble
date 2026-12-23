@@ -1,6 +1,6 @@
-
 import json
 import os
+import traceback
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,7 +12,6 @@ from fastapi import (
     HTTPException,
     Request
 )
-
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from authlib.integrations.starlette_client import OAuth
@@ -57,7 +56,7 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR.parent / ".env")
 
 UPLOAD_DIR = BASE_DIR / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =========================================================
@@ -70,9 +69,8 @@ app = FastAPI(
 )
 
 
-
 # =========================================================
-# SESSION
+# SESSION CONFIGURATION
 # =========================================================
 
 session_secret = os.getenv("SESSION_SECRET_KEY")
@@ -99,7 +97,7 @@ app.add_middleware(
 
 
 # =========================================================
-# CORS
+# CORS CONFIGURATION
 # =========================================================
 
 app.add_middleware(
@@ -115,7 +113,7 @@ app.add_middleware(
 
 
 # =========================================================
-# GOOGLE OAUTH
+# GOOGLE OAUTH CONFIGURATION
 # =========================================================
 
 oauth = OAuth()
@@ -239,7 +237,10 @@ async def auth_google_callback(request: Request):
                 token=token
             )
 
-    except Exception:
+    except Exception as e:
+        print("GOOGLE OAUTH ERROR:", repr(e))
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=401,
             detail="Google authentication failed."
@@ -383,7 +384,9 @@ async def gmail_oauth_callback(request: Request):
             token_uri="https://oauth2.googleapis.com/token",
             client_id=google_client_id,
             client_secret=google_client_secret,
-            scopes=["https://www.googleapis.com/auth/gmail.modify"]
+            scopes=[
+                "https://www.googleapis.com/auth/gmail.modify"
+            ]
         )
 
         service = build(
@@ -420,9 +423,12 @@ async def gmail_oauth_callback(request: Request):
         raise
 
     except Exception as e:
+        print("GMAIL OAUTH ERROR:", repr(e))
+        traceback.print_exc()
+
         raise HTTPException(
             status_code=400,
-            detail=f"Gmail connection failed: {str(e)}"
+            detail="Gmail connection failed. Check backend logs."
         )
 
 
@@ -471,7 +477,7 @@ def gmail_disconnect(request: Request):
 
 
 # =========================================================
-# APPLICATION STATUS
+# APPLICATION STATUS MAPPING
 # =========================================================
 
 def get_application_status(classification):
@@ -492,7 +498,7 @@ def get_application_status(classification):
 
 
 # =========================================================
-# MONITOR REPLIES
+# GMAIL REPLY MONITORING
 # =========================================================
 
 def monitor_applications():
@@ -593,7 +599,7 @@ def monitor_applications():
 
 
 # =========================================================
-# HOME
+# HOME / HEALTH CHECK
 # =========================================================
 
 @app.get("/")
@@ -1028,6 +1034,7 @@ def mark_notification_as_read(
 
     except Exception:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Could not update notification."
@@ -1068,6 +1075,7 @@ def mark_all_notifications_as_read(request: Request):
 
     except Exception:
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Could not update notifications."
