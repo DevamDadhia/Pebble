@@ -243,15 +243,12 @@ def migrate_user_ownership():
 
     with engine.begin() as connection:
 
+        # Check whether a legacy user exists.
         existing_user = connection.execute(
             text("SELECT id FROM users WHERE id = 1")
         ).first()
 
-        if not existing_user:
-            raise RuntimeError(
-                "User ID 1 not found. Ownership migration stopped."
-            )
-
+        # Check existing application columns.
         application_columns = {
             column["name"]
             for column in inspector.get_columns("applications")
@@ -265,6 +262,7 @@ def migrate_user_ownership():
                 """
             )
 
+        # Check existing reply columns.
         reply_columns = {
             column["name"]
             for column in inspector.get_columns("processed_replies")
@@ -278,23 +276,32 @@ def migrate_user_ownership():
                 """
             )
 
-        connection.execute(
-            text("""
-                UPDATE applications
-                SET user_id = 1
-                WHERE user_id IS NULL
-            """)
-        )
+        # Only assign legacy records when User ID 1 exists.
+        if existing_user:
 
-        connection.execute(
-            text("""
-                UPDATE processed_replies
-                SET user_id = 1
-                WHERE user_id IS NULL
-            """)
-        )
+            connection.execute(
+                text("""
+                    UPDATE applications
+                    SET user_id = 1
+                    WHERE user_id IS NULL
+                """)
+            )
 
-    print("User ownership migration completed successfully!")
+            connection.execute(
+                text("""
+                    UPDATE processed_replies
+                    SET user_id = 1
+                    WHERE user_id IS NULL
+                """)
+            )
+
+            print("Legacy ownership migration completed successfully!")
+
+        else:
+            print(
+                "No legacy User ID 1 found. "
+                "Ownership backfill skipped. Database is ready."
+            )
 
 
 migrate_user_ownership()
