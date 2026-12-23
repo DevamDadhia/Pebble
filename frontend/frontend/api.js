@@ -1,11 +1,10 @@
+
 /**
  * Pebble AI — Backend API Client
- * Preserves all existing FastAPI routes, request/response shapes, and cookie credentials.
+ * Production backend hosted on Render.
  */
 (function () {
-  // Match hostname (127.0.0.1 vs localhost) so SameSite=Lax session cookies always attach.
-  const host = window.location.hostname === "localhost" ? "localhost" : "127.0.0.1";
-  const API_BASE = `http://${host}:8000`;
+  const API_BASE = "https://pebble-ai-backend.onrender.com";
 
   class ApiError extends Error {
     constructor(message, status = 0, payload = null) {
@@ -18,6 +17,7 @@
 
   async function request(path, options = {}) {
     let response;
+
     try {
       response = await fetch(`${API_BASE}${path}`, {
         credentials: "include",
@@ -25,20 +25,23 @@
       });
     } catch (networkError) {
       throw new ApiError(
-        "Unable to reach the FastAPI backend. Check that it is running.",
+        "Unable to reach the Pebble AI backend. Please try again.",
         0,
         networkError
       );
     }
 
     const data = await response.json().catch(() => ({}));
+
     if (!response.ok) {
       const detail =
         typeof data.detail === "string"
           ? data.detail
           : `Request failed (${response.status})`;
+
       throw new ApiError(detail, response.status, data);
     }
+
     return data;
   }
 
@@ -77,6 +80,7 @@
     uploadResume(file) {
       const formData = new FormData();
       formData.append("file", file);
+
       return request("/upload-resume", {
         method: "POST",
         body: formData
@@ -94,6 +98,7 @@
         })
       });
     },
+
     sendEmail(payload) {
       return request("/send-email", {
         method: "POST",
@@ -106,9 +111,13 @@
     getApplications() {
       return request("/applications");
     },
+
     getApplicationReplies(applicationId) {
-      return request(`/applications/${encodeURIComponent(applicationId)}/replies`);
+      return request(
+        `/applications/${encodeURIComponent(applicationId)}/replies`
+      );
     },
+
     getReplies() {
       return request("/replies");
     },
@@ -118,14 +127,18 @@
       const query = unreadOnly ? "?unread_only=true" : "";
       return request(`/notifications${query}`);
     },
+
     getUnreadCount() {
       return request("/notifications/unread-count");
     },
+
     markNotificationRead(notificationId) {
-      return request(`/notifications/${encodeURIComponent(notificationId)}/read`, {
-        method: "PATCH"
-      });
+      return request(
+        `/notifications/${encodeURIComponent(notificationId)}/read`,
+        { method: "PATCH" }
+      );
     },
+
     markAllNotificationsRead() {
       return request("/notifications/read-all", {
         method: "POST"
