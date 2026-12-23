@@ -70,6 +70,7 @@ app = FastAPI(
 )
 
 
+
 # =========================================================
 # SESSION
 # =========================================================
@@ -91,8 +92,8 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=session_secret,
     session_cookie="pebble_session",
-    same_site="lax",
-    https_only=False,  # Local development only
+    same_site="none",
+    https_only=True,
     max_age=60 * 60 * 24 * 7
 )
 
@@ -104,8 +105,8 @@ app.add_middleware(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500"
+        "https://pebble-git-main-halcyon7.vercel.app",
+        "https://pebble-jc75jbgt8-halcyon7.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
