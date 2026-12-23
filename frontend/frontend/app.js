@@ -1,3 +1,4 @@
+
 /**
  * Pebble AI — Frontend Application Controller
  * Pure vanilla JS · Connects directly to the existing FastAPI backend.
@@ -8,6 +9,9 @@
   const API = window.PebbleAPI;
   const Icons = window.PebbleIcons;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Prevent multiple OAuth navigation requests.
+  let oauthNavigationStarted = false;
 
   // ========================================================================
   // Application State (hydrated exclusively from real backend APIs)
@@ -212,7 +216,6 @@
 
   function toast(message, type = "default", duration = 3600) {
     const stack = $("toast-stack");
-    // Prevent duplicate stacked identical toasts
     const existing = [...stack.querySelectorAll(".toast")].find(
       (node) => node.dataset.message === message
     );
@@ -342,11 +345,8 @@
 
   function updateAuthUI() {
     const signedIn = Boolean(state.user);
-
-    // Banners
     $("auth-banner").hidden = !state.backendOnline || signedIn;
 
-    // Sidebar & topbar avatars
     renderAvatar($("sidebar-avatar"), state.user);
     renderAvatar($("top-avatar"), state.user);
     renderAvatar($("settings-avatar"), state.user);
@@ -384,7 +384,6 @@
       chipText.textContent = "Gmail not linked";
     }
 
-    // Floating Hero Card (real status only)
     const authSmall = $("hero-card-auth");
     const authPill = $("hero-card-auth-pill");
     const gmailSmall = $("hero-card-gmail");
@@ -431,7 +430,6 @@
       resumePill.textContent = "Optional";
     }
 
-    // 3-Step Readiness Strip
     const googleDone = Boolean(state.user);
     const gmailDone = Boolean(state.user && state.gmail.connected);
     const resumeDone = Boolean(state.resumeSession.uploaded);
@@ -506,7 +504,6 @@
       return;
     }
 
-    // Check authentication session
     try {
       const me = await API.getMe();
       state.user = me;
@@ -530,7 +527,6 @@
       return;
     }
 
-    // Load authenticated workspace resources in parallel
     const [gmailRes, appsRes, repliesRes, unreadRes, notifRes] = await Promise.allSettled([
       API.getGmailStatus(),
       API.getApplications(),
@@ -560,7 +556,6 @@
       }
     }
 
-    // Invalidate per-application cached replies when refreshing
     state.replyDetailsCache.clear();
 
     updateAuthUI();
@@ -641,7 +636,7 @@
     $("pipeline-bar").innerHTML = `<div class="pipeline-empty">Backend offline</div>`;
     $("pipeline-legend").innerHTML = "";
     $("recent-applications").innerHTML = emptyStateHTML("alertCircle", "Backend unavailable", "Start the FastAPI server and click Retry.");
-    $("recent-replies").innerHTML = emptyStateHTML("inbox", "Replies unavailable", "Reconnect to the backend to load recruiter replies.");
+    $("recent-replies").innerHTML = emptyStateHTML("alertCircle", "Replies unavailable", "Reconnect to the backend to load recruiter replies.");
     $("overview-notifications").innerHTML = emptyStateHTML("bell", "Notifications unavailable", "Waiting for backend connection.");
     $("all-applications").innerHTML = emptyStateHTML("alertCircle", "Backend unavailable", "Could not fetch /applications.");
     $("all-replies").innerHTML = `<div class="card">${emptyStateHTML("alertCircle", "Backend unavailable", "Could not fetch /replies.")}</div>`;
@@ -679,7 +674,7 @@
     if (!state.user) return;
 
     const total = state.applications.length;
-    const sent = total; // Every application record is created by POST /send-email
+    const sent = total;
     const repliesCount = state.replies.length;
     const uniqueRepliedApps = new Set(state.replies.map((r) => r.application_id).filter(Boolean));
     const interviewCount = state.applications.filter(
@@ -697,10 +692,8 @@
     const rate = total > 0 ? Math.round((uniqueRepliedApps.size / total) * 100) : 0;
     $("status-response-rate").textContent = total > 0 ? `${rate}% response rate` : "No applications yet";
 
-    // Pipeline distribution bar
     renderPipelineBreakdown();
 
-    // Recent applications table
     const recentApps = state.applications.slice(0, 6);
     if (!recentApps.length) {
       $("recent-applications").innerHTML = emptyStateHTML(
@@ -734,7 +727,6 @@
         </table>`;
     }
 
-    // Recent recruiter replies
     const recentReplies = state.replies.slice(0, 4);
     if (!recentReplies.length) {
       $("recent-replies").innerHTML = emptyStateHTML(
@@ -758,7 +750,6 @@
       }).join("");
     }
 
-    // Notification preview inside dashboard
     const recentNotifs = state.notifications.slice(0, 3);
     if (!recentNotifs.length) {
       $("overview-notifications").innerHTML = emptyStateHTML(
@@ -983,7 +974,6 @@
       const result = await API.sendEmail(payload);
       toast(result.message || "Email sent and application saved!", "success");
 
-      // Reset form cleanly
       $("application-form").reset();
       $("jd-char-count").textContent = "0 characters";
       $("preview-panel").hidden = true;
@@ -1316,7 +1306,6 @@
       } else {
         const unreadRes = Array.isArray(result.notifications) ? result.notifications : [];
         state.unreadCount = unreadRes.length;
-        // Merge unread list cleanly into visible view
         state.notifications = [
           ...unreadRes,
           ...state.notifications.filter((existing) => !unreadRes.some((u) => u.id === existing.id))
@@ -1387,7 +1376,6 @@
   function renderSettings() {
     const signedIn = Boolean(state.user);
 
-    // Google Account card
     const gBadge = $("google-status-badge");
     if (!state.backendOnline) {
       gBadge.className = "status-badge neutral";
@@ -1413,7 +1401,6 @@
     $("google-login-btn").hidden = signedIn;
     $("logout-btn").hidden = !signedIn;
 
-    // Gmail card
     const gmBadge = $("gmail-status-badge");
     if (!signedIn) {
       gmBadge.className = "status-badge neutral";
@@ -1446,7 +1433,6 @@
       $("gmail-disconnect-btn").hidden = true;
     }
 
-    // Resume status card
     const rBadge = $("settings-resume-badge");
     if (state.resumeSession.uploaded) {
       rBadge.className = "status-badge interview";
@@ -1465,14 +1451,22 @@
     updateDiagnosticsUI();
   }
 
+  // ========================================================================
+  // OAuth Navigation — Same-tab flow to preserve the OAuth session cookie
+  // ========================================================================
+
   function openOAuthFlow(url, label) {
-    const popup = window.open(url, "_blank", "noopener,noreferrer");
-    if (!popup) {
-      // Fallback if popup blocked
-      window.location.href = url;
-      return;
+    if (oauthNavigationStarted) return;
+
+    oauthNavigationStarted = true;
+
+    const gmailButton = $("gmail-connect-btn");
+    if (gmailButton) {
+      gmailButton.disabled = true;
     }
-    toast(`Complete ${label} in the new tab, then return here to sync automatically.`, "info", 5500);
+
+    toast(`Redirecting to ${label}...`, "info", 1800);
+    window.location.assign(url);
   }
 
   // ========================================================================
@@ -1480,7 +1474,6 @@
   // ========================================================================
 
   function bindEvents() {
-    // Navigation triggers
     document.querySelectorAll("[data-page]").forEach((el) => {
       el.addEventListener("click", (e) => {
         if (el.tagName === "A") e.preventDefault();
@@ -1491,25 +1484,34 @@
       el.addEventListener("click", () => showPage(el.dataset.go));
     });
 
-    // Mobile sidebar drawer
     $("menu-toggle").addEventListener("click", openMobileDrawer);
     $("sidebar-close").addEventListener("click", closeMobileDrawer);
     $("sidebar-backdrop").addEventListener("click", closeMobileDrawer);
 
-    // Refresh buttons
     $("refresh-btn").addEventListener("click", () => refreshAllData(true));
     $("applications-refresh").addEventListener("click", () => refreshAllData(true));
     $("replies-refresh").addEventListener("click", () => refreshAllData(true));
     $("settings-refresh-btn").addEventListener("click", () => refreshAllData(true));
     $("offline-retry-btn").addEventListener("click", () => refreshAllData(true));
 
-    // Auth banner actions
-    $("auth-banner-login-btn").addEventListener("click", () => openOAuthFlow(API.googleLoginUrl(), "Google sign-in"));
+    // Google sign-in actions
+    $("auth-banner-login-btn").addEventListener("click", () => {
+      openOAuthFlow(API.googleLoginUrl(), "Google sign-in");
+    });
     $("auth-recheck-btn").addEventListener("click", () => refreshAllData(true));
 
-    // Settings OAuth & logout actions
-    $("google-login-btn").addEventListener("click", () => openOAuthFlow(API.googleLoginUrl(), "Google sign-in"));
-    $("gmail-connect-btn").addEventListener("click", () => openOAuthFlow(API.gmailConnectUrl(), "Gmail connection"));
+    $("google-login-btn").addEventListener("click", () => {
+      openOAuthFlow(API.googleLoginUrl(), "Google sign-in");
+    });
+
+    // Gmail OAuth: same tab, single request, protected against repeated clicks.
+    $("gmail-connect-btn").addEventListener("click", (event) => {
+      event.preventDefault();
+
+      if (oauthNavigationStarted) return;
+
+      openOAuthFlow(API.gmailConnectUrl(), "Gmail connection");
+    });
 
     $("gmail-disconnect-btn").addEventListener("click", () => {
       openConfirmModal({
@@ -1607,7 +1609,6 @@
       if (file) handleResumeUpload(file);
     });
 
-    // Drag & drop upload
     const dropZone = $("upload-zone");
     ["dragenter", "dragover"].forEach((evt) => {
       dropZone.addEventListener(evt, (e) => {
@@ -1703,7 +1704,7 @@
       $("notification-toggle").setAttribute("aria-expanded", "false");
     });
 
-    // Auto-recheck auth/Gmail status when returning from OAuth tab
+    // Refresh auth/Gmail status when returning to the page.
     window.addEventListener("focus", () => {
       if (document.visibilityState === "visible" && state.backendOnline && (!state.user || !state.gmail.connected)) {
         refreshAllData(false);
@@ -1719,7 +1720,6 @@
     Icons.hydrate(document);
     renderJobBoards();
 
-    // Friendly date eyebrow
     const now = new Date();
     $("overview-date").textContent = now
       .toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
@@ -1729,7 +1729,6 @@
     updateStepperState();
     bindEvents();
 
-    // Respect initial hash route if present
     const initialHash = window.location.hash.replace("#", "");
     if (PAGE_LABELS[initialHash]) {
       showPage(initialHash, false);
