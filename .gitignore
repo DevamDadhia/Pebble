@@ -1,0 +1,37 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+google_login_credentials.json
+credentials.json
+token.json
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Databases and user data
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+backend/chroma_db/
+
+# Frontend dependencies
+node_modules/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Google credentials - never upload
+google_login_credentials.json.json
+*credentials*.json
+*token*.json

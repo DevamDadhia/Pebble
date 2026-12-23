@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pebble AI — Internship Application Automation</title>
+  <meta name="description" content="AI-powered internship application email automation, recruiter reply intelligence, and pipeline tracking." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a class="brand" href="#overview" data-page="overview" aria-label="Pebble AI home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+              <path d="M8 21.5V10.5C8 7.462 10.462 5 13.5 5H16C19.314 5 22 7.686 22 11C22 14.314 19.314 17 16 17H12.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="13.5" cy="11" r="2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Pebble <span class="brand-accent">AI</span></span>
+            <span class="brand-sub">Career Workspace</span>
+          </span>
+        </a>
+        <button class="sidebar-close icon-btn" id="sidebar-close" type="button" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Workspace</div>
+        <nav class="nav" id="primary-nav">
+          <button class="nav-link active" type="button" data-page="overview">
+            <span class="nav-icon" data-icon="grid"></span>
+            <span class="nav-text">Overview</span>
+          </button>
+          <button class="nav-link" type="button" data-page="new-application">
+            <span class="nav-icon" data-icon="sparkles"></span>
+            <span class="nav-text">Email Studio</span>
+          </button>
+          <button class="nav-link" type="button" data-page="applications">
+            <span class="nav-icon" data-icon="briefcase"></span>
+            <span class="nav-text">Applications</span>
+            <span class="nav-pill" id="app-nav-count">0</span>
+          </button>
+          <button class="nav-link" type="button" data-page="replies">
+            <span class="nav-icon" data-icon="inbox"></span>
+            <span class="nav-text">Recruiter Replies</span>
+            <span class="nav-pill" id="reply-nav-count">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Explore &amp; System</div>
+        <nav class="nav">
+          <button class="nav-link" type="button" data-page="job-boards">
+            <span class="nav-icon" data-icon="compass"></span>
+            <span class="nav-text">Job Boards</span>
+          </button>
+          <button class="nav-link" type="button" data-page="settings">
+            <span class="nav-icon" data-icon="settings"></span>
+            <span class="nav-text">Account &amp; Gmail</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="gmail-mini-card" type="button" data-page="settings" id="sidebar-gmail-card">
+          <span class="status-dot muted" id="sidebar-gmail-dot"></span>
+          <span class="gmail-mini-copy">
+            <strong id="sidebar-gmail-title">Gmail status</strong>
+            <small id="sidebar-gmail-sub">Checking connection…</small>
+          </span>
+          <span class="gmail-mini-arrow" data-icon="chevronRight"></span>
+        </button>
+
+        <button class="profile-card" type="button" data-page="settings" id="sidebar-profile-card">
+          <span class="avatar" id="sidebar-avatar">?</span>
+          <span class="profile-copy">
+            <strong id="sidebar-user-name">Not signed in</strong>
+            <small id="sidebar-user-email">Connect Google account</small>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle icon-btn" id="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">Workspace</span>
+            <span class="breadcrumb-sep">/</span>
+            <strong id="page-crumb">Overview</strong>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="backend-pill" id="backend-pill" title="FastAPI backend status">
+            <span class="status-dot muted" id="backend-dot"></span>
+            <span id="backend-status-text">Connecting…</span>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="notification-wrap" id="notification-wrap">
+            <button
+              class="icon-btn notification-trigger"
+              id="notification-toggle"
+              type="button"
+              title="Notifications"
+              aria-label="Open notifications"
+              aria-expanded="false"
+              aria-controls="notification-panel"
+            >
+              <span data-icon="bell"></span>
+              <span class="notification-badge" id="notification-badge" hidden>0</span>
+            </button>
+
+            <section class="notification-panel" id="notification-panel" hidden aria-label="Notifications">
+              <div class="notification-panel-head">
+                <div>
+                  <strong>Notifications</strong>
+                  <small id="notification-summary">Checking updates…</small>
+                </div>
+                <button class="btn-link" id="mark-all-read" type="button" disabled>Mark all read</button>
+              </div>
+              <div class="notification-filter-bar">
+                <button class="notif-tab active" type="button" data-notif-filter="all">All</button>
+                <button class="notif-tab" type="button" data-notif-filter="unread">Unread</button>
+              </div>
+              <div class="notification-list" id="notification-list">
+                <div class="skeleton-list">
+                  <div class="skeleton-row"></div>
+                  <div class="skeleton-row"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <button class="icon-btn" id="refresh-btn" type="button" title="Refresh workspace data" aria-label="Refresh workspace data">
+            <span data-icon="refresh"></span>
+          </button>
+
+          <button class="avatar avatar-btn" id="top-avatar" type="button" data-page="settings" title="Account &amp; Settings" aria-label="Open account settings">?</button>
+        </div>
+      </header>
+
+      <!-- Global Auth Notice Banner (shown cleanly when unauthenticated) -->
+      <div class="auth-banner" id="auth-banner" hidden role="status">
+        <div class="auth-banner-copy">
+          <span class="auth-banner-icon" data-icon="shield"></span>
+          <div>
+            <strong id="auth-banner-title">Sign in with Google to unlock your workspace</strong>
+            <p id="auth-banner-text">Your applications, resume context, Gmail sending, and recruiter notifications require an active Pebble AI session.</p>
+          </div>
+        </div>
+        <div class="auth-banner-actions">
+          <button class="btn btn-secondary btn-sm" id="auth-recheck-btn" type="button">Check session</button>
+          <button class="btn btn-primary btn-sm" id="auth-banner-login-btn" type="button">
+            <span data-icon="google"></span>
+            <span>Sign in with Google</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Backend Offline Notice Banner -->
+      <div class="offline-banner" id="offline-banner" hidden role="alert">
+        <div class="auth-banner-copy">
+          <span class="offline-icon" data-icon="alertCircle"></span>
+          <div>
+            <strong>FastAPI backend isn't running yet</strong>
+            <p>Start the server in your backend folder with <code>uvicorn main:app --reload</code> (<code id="offline-api-url">http://127.0.0.1:8000</code>), then retry.</p>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="offline-retry-btn" type="button">Retry connection</button>
+      </div>
+
+      <!-- ==================== PAGE: OVERVIEW ==================== -->
+      <main class="content">
+        <section class="page active" id="page-overview" aria-labelledby="overview-heading">
+          <!-- Hero Welcome Banner -->
+          <div class="hero-banner anim-stagger" style="--stagger:0">
+            <div class="hero-bg-grid" aria-hidden="true"></div>
+            <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+            <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+            <div class="hero-copy">
+              <div class="hero-eyebrow-row">
+                <span class="hero-date-pill" id="overview-date">WELCOME BACK</span>
+                <span class="hero-live-chip" id="hero-status-chip">
+                  <span class="hero-chip-dot" id="hero-chip-dot"></span>
+                  <span id="hero-chip-text">Checking workspace…</span>
+                </span>
+              </div>
+              <h1 id="overview-heading">Your job search, <span class="hero-highlight">effortlessly organized.</span></h1>
+              <p class="hero-sub" id="overview-subtitle">Craft tailored outreach emails, follow every recruiter reply, and stay ahead of interviews from one focused workspace.</p>
+              <div class="hero-actions">
+                <button class="btn btn-hero-primary" type="button" data-go="new-application">
+                  <span data-icon="sparkles"></span>
+                  <span>New Application</span>
+                </button>
+                <button class="btn btn-hero-secondary" type="button" data-go="job-boards">
+                  <span data-icon="compass"></span>
+                  <span>Browse Job Boards</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Live Status Preview Card (real status only, zero mock data) -->
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-float-card hero-card-back"></div>
+              <div class="hero-float-card hero-card-front">
+                <div class="hc-header">
+                  <span class="hc-badge"><span data-icon="sparkles"></span> Workspace Status</span>
+                  <span class="hc-dots"><i></i><i></i><i></i></span>
+                </div>
+                <div class="hc-row">
+                  <span class="hc-icon indigo" data-icon="shield"></span>
+                  <div class="hc-row-text">
+                    <strong>Google Account</strong>
+                    <small id="hero-card-auth">Checking status…</small>
+                  </div>
+                  <span class="hc-pill muted" id="hero-card-auth-pill">—</span>
+                </div>
+                <div class="hc-row">
+                  <span class="hc-icon emerald" data-icon="mail"></span>
+                  <div class="hc-row-text">
+                    <strong>Gmail Inbox</strong>
+                    <small id="hero-card-gmail">Checking status…</small>
+                  </div>
+                  <span class="hc-pill muted" id="hero-card-gmail-pill">—</span>
+                </div>
+                <div class="hc-row">
+                  <span class="hc-icon violet" data-icon="fileText"></span>
+                  <div class="hc-row-text">
+                    <strong>Resume Profile</strong>
+                    <small id="hero-card-resume">Current session</small>
+                  </div>
+                  <span class="hc-pill muted" id="hero-card-resume-pill">—</span>
+                </div>
+                <div class="hc-footer">
+                  <span class="hc-foot-label">Human approval before sending</span>
+                  <span class="hc-foot-check" data-icon="lock"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Stats Grid -->
+          <div class="stats-grid anim-stagger" style="--stagger:1" aria-label="Overview statistics">
+            <article class="stat-card accent-indigo">
+              <div class="stat-head">
+                <span>Total applications</span>
+                <span class="stat-icon indigo" data-icon="layers"></span>
+              </div>
+              <div class="stat-value is-empty" id="stat-total">—</div>
+              <div class="stat-foot" id="stat-total-foot">Across your pipeline</div>
+            </article>
+            <article class="stat-card accent-sky">
+              <div class="stat-head">
+                <span>Emails sent</span>
+                <span class="stat-icon sky" data-icon="send"></span>
+              </div>
+              <div class="stat-value is-empty" id="stat-sent">—</div>
+              <div class="stat-foot" id="stat-sent-foot">Reviewed &amp; dispatched</div>
+            </article>
+            <article class="stat-card accent-amber">
+              <div class="stat-head">
+                <span>Recruiter replies</span>
+                <span class="stat-icon amber" data-icon="messageSquare"></span>
+              </div>
+              <div class="stat-value is-empty" id="stat-replies">—</div>
+              <div class="stat-foot" id="stat-replies-foot">Classified automatically</div>
+            </article>
+            <article class="stat-card accent-emerald">
+              <div class="stat-head">
+                <span>Interviews scheduled</span>
+                <span class="stat-icon emerald" data-icon="calendar"></span>
+              </div>
+              <div class="stat-value is-empty" id="stat-interviews">—</div>
+              <div class="stat-foot" id="stat-interviews-foot">Confirmed next rounds</div>
+            </article>
+          </div>
+
+          <!-- Pipeline + Quick Actions Split -->
+          <div class="overview-mid-grid anim-stagger" style="--stagger:2">
+            <!-- Application Status Overview -->
+            <section class="card status-overview-card" aria-labelledby="status-overview-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="status-overview-title">Pipeline overview</h2>
+                  <p>Real-time breakdown of every application</p>
+                </div>
+                <span class="meta-chip" id="status-response-rate">Waiting for data</span>
+              </div>
+              <div class="pipeline-bar" id="pipeline-bar" aria-hidden="true">
+                <div class="pipeline-empty">No data loaded</div>
+              </div>
+              <div class="pipeline-legend" id="pipeline-legend"></div>
+
+              <!-- Live 3-Step Workspace Readiness Strip -->
+              <div class="readiness-strip" aria-label="Workspace readiness">
+                <button class="readiness-step" type="button" data-go="settings" id="ready-google">
+                  <span class="rs-dot" id="ready-google-dot">1</span>
+                  <span class="rs-label"><strong>Google Account</strong><small id="ready-google-sub">Get started</small></span>
+                </button>
+                <span class="rs-sep" aria-hidden="true"></span>
+                <button class="readiness-step" type="button" data-go="settings" id="ready-gmail">
+                  <span class="rs-dot" id="ready-gmail-dot">2</span>
+                  <span class="rs-label"><strong>Gmail Inbox</strong><small id="ready-gmail-sub">Link account</small></span>
+                </button>
+                <span class="rs-sep" aria-hidden="true"></span>
+                <button class="readiness-step" type="button" data-go="new-application" id="ready-resume">
+                  <span class="rs-dot" id="ready-resume-dot">3</span>
+                  <span class="rs-label"><strong>Resume Profile</strong><small id="ready-resume-sub">PDF or DOCX</small></span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Compact 2x2 Quick Actions -->
+            <section class="card quick-actions-panel" aria-labelledby="quick-actions-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="quick-actions-title">Quick actions</h2>
+                  <p>Jump straight to your next step</p>
+                </div>
+              </div>
+              <div class="quick-actions-grid" aria-label="Quick actions">
+                <button class="quick-action-card" type="button" data-go="new-application">
+                  <span class="qa-icon indigo" data-icon="sparkles"></span>
+                  <span class="qa-copy">
+                    <strong>Draft Email</strong>
+                    <small>Write with AI</small>
+                  </span>
+                </button>
+                <button class="quick-action-card" type="button" data-go="applications">
+                  <span class="qa-icon sky" data-icon="briefcase"></span>
+                  <span class="qa-copy">
+                    <strong>Applications</strong>
+                    <small>Track progress</small>
+                  </span>
+                </button>
+                <button class="quick-action-card" type="button" data-go="replies">
+                  <span class="qa-icon emerald" data-icon="inbox"></span>
+                  <span class="qa-copy">
+                    <strong>Replies</strong>
+                    <small>AI-sorted inbox</small>
+                  </span>
+                </button>
+                <button class="quick-action-card" type="button" data-go="settings">
+                  <span class="qa-icon violet" data-icon="mail"></span>
+                  <span class="qa-copy">
+                    <strong>Gmail Setup</strong>
+                    <small id="qa-gmail-hint">Link account</small>
+                  </span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Main Dashboard Split -->
+          <div class="dashboard-grid anim-stagger" style="--stagger:3">
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Recent applications</h2>
+                  <p>Your latest outreach activity</p>
+                </div>
+                <button class="btn-link" type="button" data-go="applications">View all →</button>
+              </div>
+              <div id="recent-applications" class="table-wrap">
+                <div class="skeleton-list">
+                  <div class="skeleton-row"></div>
+                  <div class="skeleton-row"></div>
+                  <div class="skeleton-row"></div>
+                </div>
+              </div>
+            </section>
+
+            <div class="dashboard-side">
+              <section class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Recruiter updates</h2>
+                    <p>Key dates &amp; AI summaries</p>
+                  </div>
+                  <button class="btn-link" type="button" data-go="replies">View all →</button>
+                </div>
+                <div id="recent-replies" class="feed-list">
+                  <div class="skeleton-list">
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <div>
+                    <h2>Notifications</h2>
+                    <p id="overview-notif-sub">Important alerts &amp; reminders</p>
+                  </div>
+                  <button class="btn-link" type="button" id="overview-open-notifs">Open panel →</button>
+                </div>
+                <div id="overview-notifications" class="feed-list">
+                  <div class="skeleton-list">
+                    <div class="skeleton-row"></div>
+                    <div class="skeleton-row"></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE: EMAIL STUDIO ==================== -->
+        <section class="page" id="page-new-application" aria-labelledby="studio-heading">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">EMAIL AUTOMATION WORKSPACE</div>
+              <h1 id="studio-heading">Email <span class="text-gradient">Studio</span></h1>
+              <p class="page-sub">Upload your resume, paste the job description, refine the AI draft, and approve before sending via Gmail.</p>
+            </div>
+          </div>
+
+          <!-- Workflow Stepper -->
+          <div class="workflow-stepper" role="list" aria-label="Application workflow steps">
+            <div class="step-item" id="step-1" role="listitem">
+              <span class="step-num">1</span>
+              <div><strong>Resume Context</strong><small id="step-1-sub">Upload PDF or DOCX</small></div>
+            </div>
+            <div class="step-connector" aria-hidden="true"></div>
+            <div class="step-item active" id="step-2" role="listitem">
+              <span class="step-num">2</span>
+              <div><strong>Role &amp; Generate</strong><small>Paste JD &amp; pick tone</small></div>
+            </div>
+            <div class="step-connector" aria-hidden="true"></div>
+            <div class="step-item" id="step-3" role="listitem">
+              <span class="step-num">3</span>
+              <div><strong>Review &amp; Send</strong><small>Explicit approval required</small></div>
+            </div>
+          </div>
+
+          <!-- Inline Gmail Warning if Disconnected -->
+          <div class="inline-notice warning" id="studio-gmail-warning" hidden>
+            <span data-icon="alertTriangle"></span>
+            <div class="inline-notice-copy">
+              <strong>Gmail is not connected</strong>
+              <span>You can upload your resume and generate email drafts now, but connect your Gmail account before sending.</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-go="settings">Connect Gmail</button>
+          </div>
+
+          <div class="studio-grid">
+            <!-- Left: Role Details Form -->
+            <section class="card form-card">
+              <div class="card-head">
+                <div>
+                  <h2>Role details</h2>
+                  <p>Used to personalize your draft and save the application record.</p>
+                </div>
+                <span class="meta-chip">Step 2</span>
+              </div>
+
+              <form id="application-form" novalidate>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="company">Company name <span class="req">*</span></label>
+                    <input id="company" type="text" required placeholder="e.g. Stripe" autocomplete="organization" />
+                  </div>
+                  <div class="field">
+                    <label for="job-title">Job title <span class="req">*</span></label>
+                    <input id="job-title" type="text" required placeholder="e.g. Backend Engineering Intern" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="recruiter-email">Recruiter email <span class="req">*</span></label>
+                  <input id="recruiter-email" type="email" required placeholder="recruiter@company.com" autocomplete="email" />
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="job-description">Job description <span class="req">*</span></label>
+                    <span class="char-count" id="jd-char-count">0 characters</span>
+                  </div>
+                  <textarea id="job-description" rows="8" required placeholder="Paste the full internship description, required skills, and responsibilities here…"></textarea>
+                </div>
+
+                <div class="form-bottom-bar">
+                  <div class="field tone-field">
+                    <label for="email-tone">Email tone</label>
+                    <select id="email-tone">
+                      <option value="medium">Professional · Balanced</option>
+                      <option value="short">Concise · Direct</option>
+                      <option value="long">Detailed · Expressive</option>
+                    </select>
+                  </div>
+
+                  <button type="button" class="btn btn-primary btn-generate" id="generate-btn">
+                    <span class="btn-icon" data-icon="sparkles"></span>
+                    <span class="btn-label">Generate Personalized Email</span>
+                  </button>
+                </div>
+
+                <div class="inline-feedback" id="generate-feedback" role="status" aria-live="polite"></div>
+              </form>
+            </section>
+
+            <!-- Right: Resume Upload & Context Card -->
+            <aside class="studio-side">
+              <section class="card resume-card">
+                <div class="card-head">
+                  <div>
+                    <h2>Resume context</h2>
+                    <p>Indexed locally via ChromaDB &amp; FastEmbed</p>
+                  </div>
+                  <span class="meta-chip">Step 1</span>
+                </div>
+
+                <label class="upload-zone" id="upload-zone" for="resume-file">
+                  <span class="upload-zone-icon" data-icon="uploadCloud"></span>
+                  <strong>Drop your resume here, or browse</strong>
+                  <small>Supports PDF or DOCX files</small>
+                </label>
+                <input id="resume-file" type="file" accept=".pdf,.docx" hidden />
+
+                <div class="resume-status-box" id="resume-status-box">
+                  <span class="status-dot muted" id="resume-status-dot"></span>
+                  <div>
+                    <strong id="resume-status-title">No resume uploaded in this session</strong>
+                    <small id="resume-status-meta">If you uploaded one earlier, it remains indexed in your backend database. Upload again to refresh it.</small>
+                  </div>
+                </div>
+
+                <div class="privacy-foot">
+                  <span data-icon="lock"></span>
+                  <span>Processed locally by your FastAPI backend. Never sent to third-party storage.</span>
+                </div>
+              </section>
+
+              <section class="card tips-card">
+                <h3>Before you send</h3>
+                <ul class="check-list">
+                  <li><span data-icon="check"></span> Verify the recruiter's email address</li>
+                  <li><span data-icon="check"></span> Double-check company and role names</li>
+                  <li><span data-icon="check"></span> Review every claim against your resume</li>
+                  <li><span data-icon="check"></span> Tick the approval box to enable sending</li>
+                </ul>
+              </section>
+            </aside>
+          </div>
+
+          <!-- Step 3: Professional Email Composer Preview -->
+          <section class="card composer-card" id="preview-panel" hidden aria-labelledby="composer-heading">
+            <div class="composer-topbar">
+              <div class="composer-title">
+                <span class="composer-badge">
+                  <span data-icon="sparkles"></span>
+                  <span>AI Draft</span>
+                </span>
+                <h2 id="composer-heading">Review &amp; approve email</h2>
+              </div>
+              <div class="composer-tools">
+                <button class="btn btn-ghost btn-sm" type="button" id="copy-draft-btn" title="Copy message">
+                  <span data-icon="copy"></span>
+                  <span>Copy</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" id="regenerate-btn">
+                  <span data-icon="refresh"></span>
+                  <span>Regenerate</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="composer-envelope">
+              <div class="envelope-row">
+                <span class="envelope-label">To</span>
+                <input id="composer-to-display" type="text" readonly aria-label="Recipient email preview" />
+              </div>
+              <div class="envelope-row">
+                <label class="envelope-label" for="email-subject">Subject</label>
+                <input id="email-subject" type="text" placeholder="Application for Internship" />
+              </div>
+            </div>
+
+            <div class="composer-body-wrap">
+              <textarea id="email-body" rows="13" aria-label="Email message body" placeholder="Your generated email will appear here…"></textarea>
+              <div class="composer-meta">
+                <span id="composer-word-count">0 words</span>
+                <span>Edit freely before sending</span>
+              </div>
+            </div>
+
+            <div class="composer-footer">
+              <label class="approval-box">
+                <input type="checkbox" id="approve-send" />
+                <span class="approval-copy">
+                  <strong>I have reviewed this email and approve sending it through my connected Gmail account.</strong>
+                  <small>Pebble AI never sends emails automatically without your explicit approval.</small>
+                </span>
+              </label>
+
+              <div class="composer-actions">
+                <div class="inline-feedback" id="send-feedback" role="status" aria-live="polite"></div>
+                <button class="btn btn-primary" type="button" id="send-btn" disabled>
+                  <span class="btn-icon" data-icon="send"></span>
+                  <span class="btn-label">Approve &amp; Send Email</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== PAGE: APPLICATIONS ==================== -->
+        <section class="page" id="page-applications" aria-labelledby="applications-heading">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">PIPELINE TRACKER</div>
+              <h1 id="applications-heading">Applications</h1>
+              <p class="page-sub" id="application-count-label">Loading your applications…</p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-secondary" type="button" id="applications-refresh">
+                <span data-icon="refresh"></span>
+                <span>Refresh</span>
+              </button>
+              <button class="btn btn-primary" type="button" data-go="new-application">
+                <span data-icon="plus"></span>
+                <span>New Application</span>
+              </button>
+            </div>
+          </div>
+
+          <section class="card tracker-card">
+            <div class="tracker-toolbar">
+              <div class="search-wrap">
+                <span class="search-icon" data-icon="search"></span>
+                <input id="app-search" type="search" placeholder="Search company, role, recruiter email, or reply subject…" aria-label="Search applications" />
+              </div>
+
+              <div class="sort-wrap">
+                <label class="sr-only" for="app-sort">Sort applications</label>
+                <select id="app-sort">
+                  <option value="newest">Sort: Newest first</option>
+                  <option value="oldest">Sort: Oldest first</option>
+                  <option value="company-asc">Sort: Company A–Z</option>
+                  <option value="status">Sort: Status</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-pills" id="app-status-filters" role="group" aria-label="Filter applications by status">
+              <button class="filter-pill active" type="button" data-status="all">All</button>
+              <button class="filter-pill" type="button" data-status="Applied">Applied</button>
+              <button class="filter-pill" type="button" data-status="Interview">Interview</button>
+              <button class="filter-pill" type="button" data-status="Shortlisted">Shortlisted</button>
+              <button class="filter-pill" type="button" data-status="Assessment">Assessment</button>
+              <button class="filter-pill" type="button" data-status="Action Required">Action Required</button>
+              <button class="filter-pill" type="button" data-status="Replied">Replied</button>
+              <button class="filter-pill" type="button" data-status="Rejected">Rejected</button>
+            </div>
+
+            <div id="all-applications" class="tracker-list">
+              <div class="skeleton-list">
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+              </div>
+            </div>
+
+            <div class="api-note">
+              <span data-icon="info"></span>
+              <span>Click any application row to load its full recruiter response and interview details via <code>/applications/{id}/replies</code>. Sent email subject lines are shown when present in a reply thread (returning the original sent subject on <code>GET /applications</code> is a planned enhancement).</span>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== PAGE: RECRUITER REPLIES ==================== -->
+        <section class="page" id="page-replies" aria-labelledby="replies-heading">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">AI INBOX INTELLIGENCE</div>
+              <h1 id="replies-heading">Recruiter <span class="text-gradient">Replies</span></h1>
+              <p class="page-sub">Every detected response, classified with extracted interview times, deadlines, and next steps.</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="replies-refresh">
+              <span data-icon="refresh"></span>
+              <span>Refresh Replies</span>
+            </button>
+          </div>
+
+          <div class="reply-summary-banner">
+            <div class="reply-summary-left">
+              <span class="summary-icon" data-icon="sparkles"></span>
+              <div>
+                <strong id="reply-total-label">0 replies processed</strong>
+                <small>Background Gmail monitoring checks active application threads every minute.</small>
+              </div>
+            </div>
+            <div class="filter-pills compact" id="reply-filters" role="group" aria-label="Filter replies by classification">
+              <button class="filter-pill active" type="button" data-reply-filter="all">All</button>
+              <button class="filter-pill" type="button" data-reply-filter="Interview">Interview</button>
+              <button class="filter-pill" type="button" data-reply-filter="Shortlisted">Shortlisted</button>
+              <button class="filter-pill" type="button" data-reply-filter="Assessment">Assessment</button>
+              <button class="filter-pill" type="button" data-reply-filter="Information Requested">Info Requested</button>
+              <button class="filter-pill" type="button" data-reply-filter="Rejected">Rejected</button>
+            </div>
+          </div>
+
+          <div id="all-replies" class="replies-grid">
+            <div class="card"><div class="skeleton-list"><div class="skeleton-row"></div><div class="skeleton-row"></div></div></div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE: JOB BOARDS ==================== -->
+        <section class="page" id="page-job-boards" aria-labelledby="boards-heading">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">QUICK ACCESS DIRECTORY</div>
+              <h1 id="boards-heading">Job <span class="text-gradient">Boards</span></h1>
+              <p class="page-sub">Jump straight to leading internship and career platforms, then paste the job description into Email Studio.</p>
+            </div>
+            <button class="btn btn-primary" type="button" data-go="new-application">
+              <span data-icon="sparkles"></span>
+              <span>Open Email Studio</span>
+            </button>
+          </div>
+
+          <div class="boards-grid" id="job-boards-grid"></div>
+
+          <div class="api-note">
+            <span data-icon="info"></span>
+            <span>These cards provide direct external links only. Pebble AI does not scrape, crawl, or automatically submit applications on third-party job boards.</span>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE: ACCOUNT & SETTINGS ==================== -->
+        <section class="page" id="page-settings" aria-labelledby="settings-heading">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">ACCOUNT &amp; INTEGRATIONS</div>
+              <h1 id="settings-heading">Account &amp; <span class="text-gradient">Gmail</span></h1>
+              <p class="page-sub">Manage your Google session, Gmail OAuth connection, resume context, and backend diagnostics.</p>
+            </div>
+            <button class="btn btn-secondary" type="button" id="settings-refresh-btn">
+              <span data-icon="refresh"></span>
+              <span>Recheck Status</span>
+            </button>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Profile & Google Account -->
+            <section class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>Google Account</h2>
+                  <p>Authentication via OAuth 2.0 session cookie</p>
+                </div>
+                <span class="status-badge neutral" id="google-status-badge">Checking…</span>
+              </div>
+
+              <div class="settings-profile" id="settings-profile-area">
+                <div class="avatar avatar-lg" id="settings-avatar">?</div>
+                <div class="settings-profile-copy">
+                  <strong id="settings-user-name">Not signed in</strong>
+                  <span id="settings-user-email">Sign in with your Google account to access Pebble AI.</span>
+                  <small id="settings-user-id" hidden></small>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button class="btn btn-primary" type="button" id="google-login-btn">
+                  <span data-icon="google"></span>
+                  <span>Sign in with Google</span>
+                </button>
+                <button class="btn btn-danger-outline" type="button" id="logout-btn" hidden>
+                  <span data-icon="logOut"></span>
+                  <span>Log out</span>
+                </button>
+              </div>
+
+              <p class="settings-hint">
+                Opening Google sign-in launches the existing backend OAuth flow (<code>/auth/google/login</code>) in a new tab. Once Google shows confirmation, return here and Pebble AI will automatically recheck your session.
+              </p>
+            </section>
+
+            <!-- Gmail Integration -->
+            <section class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>Gmail Connection</h2>
+                  <p>Required for sending emails and monitoring replies</p>
+                </div>
+                <span class="status-badge neutral" id="gmail-status-badge">Checking…</span>
+              </div>
+
+              <div class="gmail-detail-box" id="gmail-detail-box">
+                <div class="detail-row">
+                  <span>Status</span>
+                  <strong id="gmail-detail-status">Checking…</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Connected email</span>
+                  <strong id="gmail-detail-email">—</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Connected since</span>
+                  <strong id="gmail-detail-date">—</strong>
+                </div>
+                <div class="detail-row">
+                  <span>OAuth scope</span>
+                  <code>gmail.modify</code>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button class="btn btn-primary" type="button" id="gmail-connect-btn">
+                  <span data-icon="mail"></span>
+                  <span>Connect Gmail</span>
+                </button>
+                <button class="btn btn-danger-outline" type="button" id="gmail-disconnect-btn" hidden>
+                  <span data-icon="unlink"></span>
+                  <span>Disconnect Gmail</span>
+                </button>
+              </div>
+
+              <p class="settings-hint">
+                Connecting Gmail launches <code>/auth/gmail/connect</code> with offline consent. Credentials are encrypted on the backend using Fernet — never exposed to the browser.
+              </p>
+            </section>
+
+            <!-- Resume Status -->
+            <section class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>Resume Context</h2>
+                  <p>RAG indexing status for AI email personalization</p>
+                </div>
+                <span class="status-badge neutral" id="settings-resume-badge">Session only</span>
+              </div>
+
+              <div class="gmail-detail-box">
+                <div class="detail-row">
+                  <span>Last uploaded (this session)</span>
+                  <strong id="settings-resume-name">None in current session</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Indexed chunks</span>
+                  <strong id="settings-resume-chunks">—</strong>
+                </div>
+                <div class="detail-row">
+                  <span>Uploaded at</span>
+                  <strong id="settings-resume-time">—</strong>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button class="btn btn-secondary" type="button" data-go="new-application">
+                  <span data-icon="uploadCloud"></span>
+                  <span>Upload / Update Resume</span>
+                </button>
+              </div>
+
+              <p class="settings-hint">
+                The backend does not yet expose a persisted resume metadata endpoint, so this card reflects uploads completed during the current browser session.
+              </p>
+            </section>
+
+            <!-- System Diagnostics -->
+            <section class="card settings-card">
+              <div class="card-head">
+                <div>
+                  <h2>Workspace Diagnostics</h2>
+                  <p>Live local development connection info</p>
+                </div>
+                <span class="status-badge neutral" id="diag-status-badge">Checking…</span>
+              </div>
+
+              <div class="gmail-detail-box">
+                <div class="detail-row">
+                  <span>Backend API</span>
+                  <code id="diag-api-base">—</code>
+                </div>
+                <div class="detail-row">
+                  <span>Frontend origin</span>
+                  <code id="diag-origin">—</code>
+                </div>
+                <div class="detail-row">
+                  <span>Session credentials</span>
+                  <code>include (cookie)</code>
+                </div>
+                <div class="detail-row">
+                  <span>Notification poll</span>
+                  <strong>Every 30 seconds</strong>
+                </div>
+              </div>
+
+              <p class="settings-hint">
+                Keep the frontend and backend on matching hostnames (both <code>127.0.0.1</code> or both <code>localhost</code>) so browsers send the <code>SameSite=Lax</code> session cookie properly.
+              </p>
+            </section>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span class="footer-brand">PEBBLE AI</span>
+          <span>Human-in-the-loop internship application automation · FastAPI + Groq + ChromaDB</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="confirm-modal-title">Confirm action</h3>
+        <button class="icon-btn" id="confirm-modal-close" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="modal-body" id="confirm-modal-message">Are you sure you want to continue?</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="confirm-modal-cancel" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-modal-ok" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="icons.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
