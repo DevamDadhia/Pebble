@@ -1,4 +1,10 @@
 
+import os
+from pathlib import Path
+from datetime import datetime
+
+from dotenv import load_dotenv
+
 from sqlalchemy import (
     create_engine,
     Column,
@@ -8,25 +14,59 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Boolean,
-    inspect,
-    text
 )
 from sqlalchemy.orm import declarative_base, sessionmaker
-from datetime import datetime
-from pathlib import Path
 
 
 # =========================================================
-# DATABASE CONFIGURATION
+# ENVIRONMENT CONFIGURATION
 # =========================================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATABASE_URL = f"sqlite:///{BASE_DIR / 'pebble.db'}"
+load_dotenv(BASE_DIR.parent / ".env")
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+# Local SQLite fallback for development.
+if not DATABASE_URL:
+    DATABASE_URL = f"sqlite:///{BASE_DIR / 'pebble.db'}"
+
+# Support standard PostgreSQL connection strings.
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql+psycopg://",
+        1
+    )
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1
+    )
+
+
+# =========================================================
+# DATABASE ENGINE
+# =========================================================
+
+is_sqlite = DATABASE_URL.startswith("sqlite")
+
+engine_options = {
+    "pool_pre_ping": True,
+}
+
+if is_sqlite:
+    engine_options["connect_args"] = {
+        "check_same_thread": False
+    }
+else:
+    engine_options["pool_recycle"] = 300
 
 engine = create_engine(
     DATABASE_URL,
-    connect_args={"check_same_thread": False}
+    **engine_options
 )
 
 SessionLocal = sessionmaker(
@@ -89,7 +129,10 @@ class GmailConnection(Base):
 
     gmail_email = Column(String, nullable=False)
 
-    encrypted_credentials = Column(Text, nullable=False)
+    encrypted_credentials = Column(
+        Text,
+        nullable=False
+    )
 
     connected_at = Column(
         DateTime,
@@ -121,10 +164,17 @@ class Application(Base):
     job_description = Column(Text)
     generated_email = Column(Text)
 
-    gmail_message_id = Column(String, unique=True)
+    gmail_message_id = Column(
+        String,
+        unique=True
+    )
+
     gmail_thread_id = Column(String)
 
-    status = Column(String, default="Applied")
+    status = Column(
+        String,
+        default="Applied"
+    )
 
     applied_at = Column(
         DateTime,
@@ -205,9 +255,15 @@ class Notification(Base):
         index=True
     )
 
-    title = Column(String, nullable=False)
+    title = Column(
+        String,
+        nullable=False
+    )
 
-    message = Column(Text, nullable=False)
+    message = Column(
+        Text,
+        nullable=False
+    )
 
     notification_type = Column(
         String,
@@ -227,83 +283,17 @@ class Notification(Base):
 
 
 # =========================================================
-# CREATE TABLES
+# CREATE FRESH DATABASE TABLES
 # =========================================================
 
-Base.metadata.create_all(bind=engine)
+def initialize_database():
+    Base.metadata.create_all(bind=engine)
+
+    print("Pebble AI database initialized successfully!")
+    print(
+        "Database type:",
+        "SQLite (local)" if is_sqlite else "PostgreSQL"
+    )
 
 
-# =========================================================
-# SAFE OWNERSHIP MIGRATION
-# =========================================================
-
-def migrate_user_ownership():
-
-    inspector = inspect(engine)
-
-    with engine.begin() as connection:
-
-        # Check whether a legacy user exists.
-        existing_user = connection.execute(
-            text("SELECT id FROM users WHERE id = 1")
-        ).first()
-
-        # Check existing application columns.
-        application_columns = {
-            column["name"]
-            for column in inspector.get_columns("applications")
-        }
-
-        if "user_id" not in application_columns:
-            connection.exec_driver_sql(
-                """
-                ALTER TABLE applications
-                ADD COLUMN user_id INTEGER REFERENCES users(id)
-                """
-            )
-
-        # Check existing reply columns.
-        reply_columns = {
-            column["name"]
-            for column in inspector.get_columns("processed_replies")
-        }
-
-        if "user_id" not in reply_columns:
-            connection.exec_driver_sql(
-                """
-                ALTER TABLE processed_replies
-                ADD COLUMN user_id INTEGER REFERENCES users(id)
-                """
-            )
-
-        # Only assign legacy records when User ID 1 exists.
-        if existing_user:
-
-            connection.execute(
-                text("""
-                    UPDATE applications
-                    SET user_id = 1
-                    WHERE user_id IS NULL
-                """)
-            )
-
-            connection.execute(
-                text("""
-                    UPDATE processed_replies
-                    SET user_id = 1
-                    WHERE user_id IS NULL
-                """)
-            )
-
-            print("Legacy ownership migration completed successfully!")
-
-        else:
-            print(
-                "No legacy User ID 1 found. "
-                "Ownership backfill skipped. Database is ready."
-            )
-
-
-migrate_user_ownership()
-
-print("Pebble AI database initialized successfully!")
+initialize_database()

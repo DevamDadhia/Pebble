@@ -1,46 +1,95 @@
 
 import os
+
 from dotenv import load_dotenv
 from groq import Groq
+
 from rag import retrieve_relevant_chunks
+
+
+# =========================================================
+# ENVIRONMENT
+# =========================================================
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+api_key = os.getenv("GROQ_API_KEY")
 
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+if not api_key:
+    raise RuntimeError("GROQ_API_KEY is missing.")
 
-def generate_application_email(job_description, tone="medium"):
+client = Groq(api_key=api_key)
 
-    resume_context = retrieve_relevant_chunks(job_description)
+MODEL = os.getenv(
+    "GROQ_MODEL",
+    "openai/gpt-oss-120b"
+)
 
-    context = "\n".join(resume_context)
+
+# =========================================================
+# APPLICATION EMAIL GENERATION
+# =========================================================
+
+def generate_application_email(
+    job_description: str,
+    tone: str = "medium",
+    user_id: int = None
+) -> str:
+
+    if user_id is None:
+        raise ValueError(
+            "A user_id is required to retrieve resume information."
+        )
+
+    resume_context = retrieve_relevant_chunks(
+        job_description=job_description,
+        user_id=user_id,
+        top_k=3
+    )
+
+    if not resume_context:
+        raise ValueError(
+            "No resume has been uploaded for this account. "
+            "Please upload your resume before generating an email."
+        )
+
+    context = "\n\n".join(resume_context)
 
     prompt = f"""
-    You are an expert professional email writer.
+You are an expert professional internship application email writer.
 
-    Use the following resume information:
-    {context}
+Use the following resume information as the only source
+of information about the applicant.
 
-    Job Description:
-    {job_description}
+RESUME INFORMATION:
+{context}
 
-    Generate a personalized internship application email.
+JOB DESCRIPTION:
+{job_description}
 
-    Length: {tone}
+Generate a personalized internship application email.
 
-    Rules:
-    - Use only information supported by the resume.
-    - Highlight relevant skills and projects.
-    - Keep the tone professional and natural.
-    - Do not invent experience or qualifications.
-    - Include a suitable subject line.
-    """
+LENGTH:
+{tone}
+
+RULES:
+- Use only information supported by the resume.
+- Highlight relevant skills and projects.
+- Keep the tone professional and natural.
+- Do not invent experience or qualifications.
+- Do not claim skills that are not supported by the resume.
+- Include a suitable subject line.
+- Make the email relevant to the supplied job description.
+- Return the email content directly.
+"""
 
     response = client.chat.completions.create(
         model=MODEL,
         messages=[
-            {"role": "user", "content": prompt}
+            {
+                "role": "user",
+                "content": prompt
+            }
         ],
         temperature=0.5
     )

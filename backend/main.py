@@ -2,7 +2,7 @@ import json
 import os
 import traceback
 from pathlib import Path
-
+import tempfile
 from dotenv import load_dotenv
 
 from fastapi import (
@@ -39,7 +39,8 @@ from gmail import (
 from rag import (
     extract_resume_text,
     split_resume_into_chunks,
-    store_resume_chunks
+    store_resume_chunks,
+    supabase
 )
 
 from email_generator import generate_application_email
@@ -55,8 +56,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 load_dotenv(BASE_DIR.parent / ".env")
 
-UPLOAD_DIR = BASE_DIR / "uploads"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # =========================================================
@@ -619,7 +618,6 @@ async def upload_resume(
     request: Request,
     file: UploadFile = File(...)
 ):
-
     current_user = get_current_user(request)
 
     extension = Path(
@@ -632,17 +630,6 @@ async def upload_resume(
             detail="Only PDF and DOCX files are supported."
         )
 
-    user_dir = UPLOAD_DIR / str(
-        current_user["id"]
-    )
-
-    user_dir.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    file_path = user_dir / f"resume{extension}"
-
     content = await file.read()
 
     if not content:
@@ -651,11 +638,35 @@ async def upload_resume(
             detail="Uploaded file is empty."
         )
 
-    file_path.write_bytes(content)
+    user_id = int(current_user["id"])
+
+    # Create a user-specific private Storage path.
+    storage_path = (
+        f"user_{user_id}/resume{extension}"
+    )
+
+    content_type = (
+        "application/pdf"
+        if extension == ".pdf"
+        else "application/vnd.openxmlformats-officedocument."
+             "wordprocessingml.document"
+    )
+
+    temp_path = None
 
     try:
+        # Temporarily save the file for PDF/DOCX extraction.
+        with tempfile.NamedTemporaryFile(
+            suffix=extension,
+            delete=False
+        ) as temp_file:
+
+            temp_file.write(content)
+            temp_path = Path(temp_file.name)
+
+        # Extract resume text.
         resume_text = extract_resume_text(
-            str(file_path)
+            str(temp_path)
         )
 
         if not resume_text.strip():
@@ -664,15 +675,38 @@ async def upload_resume(
                 detail="Could not extract resume text."
             )
 
+        # Split resume into chunks.
         chunks = split_resume_into_chunks(
             resume_text
         )
 
-        store_resume_chunks(chunks)
+        if not chunks:
+            raise HTTPException(
+                status_code=400,
+                detail="No usable resume chunks found."
+            )
+
+        # Upload the original resume to private Supabase Storage.
+        supabase.storage.from_("resumes").upload(
+            path=storage_path,
+            file=content,
+            file_options={
+                "content-type": content_type,
+                "upsert": "true"
+            }
+        )
+
+        # Store user-specific embeddings in Supabase pgvector.
+        store_resume_chunks(
+            chunks,
+            user_id=user_id
+        )
 
         return {
             "message": "Resume uploaded successfully.",
-            "total_chunks": len(chunks)
+            "total_chunks": len(chunks),
+            "storage": "Supabase Storage",
+            "vector_database": "Supabase pgvector"
         }
 
     except HTTPException:
@@ -684,6 +718,10 @@ async def upload_resume(
             detail=f"Resume processing failed: {str(e)}"
         )
 
+    finally:
+        # Remove the temporary local file.
+        if temp_path and temp_path.exists():
+            temp_path.unlink()
 
 # =========================================================
 # EMAIL PREVIEW
@@ -695,7 +733,7 @@ def preview_email(
     http_request: Request
 ):
 
-    get_current_user(http_request)
+    current_user = get_current_user(http_request)
 
     if request.tone not in ["short", "medium", "long"]:
         raise HTTPException(
@@ -705,8 +743,9 @@ def preview_email(
 
     try:
         email = generate_application_email(
-            request.job_description,
-            request.tone
+            job_description=request.job_description,
+            tone=request.tone,
+            user_id=current_user["id"]
         )
 
         formatted_html = convert_markdown_to_html(email)
