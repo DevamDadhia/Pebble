@@ -131,3 +131,5 @@ Markdown
 bleach
 
 psycopg[binary]
+
+supabase
