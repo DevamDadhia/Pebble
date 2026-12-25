@@ -132,4 +132,4 @@ bleach
 
 psycopg[binary]
 
-supabase
+supabase==2.34.3
