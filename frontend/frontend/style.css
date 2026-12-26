@@ -2681,6 +2681,20 @@ textarea { resize: vertical; }
   justify-content: space-between;
   gap: 1.5rem;
   flex-wrap: wrap;
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 1.75rem 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+}
+
+.jd-hero-card h1 {
+  color: #ffffff;
+}
+
+.jd-hero-card .hero-sub {
+  color: rgba(226, 232, 240, 0.85);
 }
 
 .jd-hero-highlights {
@@ -2796,6 +2810,10 @@ textarea { resize: vertical; }
   gap: 0.5rem;
 }
 
+.jd-image-preview-wrap[hidden] {
+  display: none;
+}
+
 .jd-image-preview-wrap img {
   max-width: 100%;
   max-height: 150px;
@@ -2811,13 +2829,32 @@ textarea { resize: vertical; }
   flex-wrap: wrap;
 }
 
+#jd-intel-text {
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#jd-intel-text:focus {
+  outline: none;
+  border-color: var(--accent, #6366f1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
 .jd-analyze-cta {
-  transition: transform 0.2s ease, box-shadow 0.25s ease;
+  padding: 0.68rem 1.35rem;
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
 }
 
 .jd-analyze-cta:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+  filter: brightness(1.05);
 }
 
 .jd-results-container {
