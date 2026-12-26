@@ -22,7 +22,7 @@ client = Groq(api_key=api_key)
 TEXT_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 VISION_MODEL = os.getenv(
     "GROQ_VISION_MODEL",
-    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "llama-3.2-11b-vision-preview",
 )
 
 MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
