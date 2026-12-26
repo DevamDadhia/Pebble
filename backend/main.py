@@ -15,6 +15,7 @@ from fastapi import (
     Request
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 from authlib.integrations.starlette_client import OAuth
 
@@ -296,15 +297,11 @@ async def auth_google_callback(request: Request):
         request.session.clear()
         request.session["user_id"] = user.id
 
-        return {
-            "message": "Google login successful!",
-            "user": {
-                "id": user.id,
-                "email": user.email,
-                "name": user.name,
-                "picture": user.picture
-            }
-        }
+        frontend_url = os.getenv(
+            "FRONTEND_URL",
+            "https://pebble-halcyon7.vercel.app"
+        )
+        return RedirectResponse(url=f"{frontend_url}?auth=success")
 
     finally:
         db.close()
