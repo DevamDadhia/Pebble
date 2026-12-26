@@ -45,6 +45,7 @@
     overview: "Overview",
     "new-application": "Email Studio",
     "jd-intelligence": "JD Intelligence",
+    "cold-outreach": "Cold Outreach",
     applications: "Applications",
     replies: "Recruiter Replies",
     "job-boards": "Job Boards",
@@ -1730,6 +1731,7 @@
     updateStepperState();
     bindEvents();
     initJdIntelligence();
+    initColdOutreach();
 
     const initialHash = window.location.hash.replace("#", "");
     if (PAGE_LABELS[initialHash]) {
@@ -2074,6 +2076,170 @@
       } finally {
         analyzeBtn.disabled = false;
         analyzeBtn.textContent = "Analyze Job Description";
+      }
+    });
+  }
+
+  // =========================================================
+  // COLD OUTREACH AGENT
+  // =========================================================
+  function initColdOutreach() {
+    const createBtn = $("co-create-btn");
+    const statusEl = $("co-status");
+    const analyticsCard = $("co-analytics-card");
+    const analyticsGrid = $("co-analytics-grid");
+    const prospectsCard = $("co-prospects-card");
+    const prospectsList = $("co-prospects-list");
+    const draftCard = $("co-draft-card");
+    const draftSubject = $("co-draft-subject");
+    const draftBody = $("co-draft-body");
+    const draftReason = $("co-draft-reason");
+    const saveDraftBtn = $("co-save-draft-btn");
+    const approveSendBtn = $("co-approve-send-btn");
+    const draftStatus = $("co-draft-status");
+
+    if (!createBtn) return;
+
+    let activeCampaignId = null;
+    let activeDraftId = null;
+
+    async function loadCampaignData(campaignId) {
+      try {
+        const [analytics, prospects] = await Promise.all([
+          window.PebbleAPI.getOutreachAnalytics(campaignId),
+          window.PebbleAPI.getOutreachProspects(campaignId)
+        ]);
+        analyticsCard.hidden = false;
+        analyticsGrid.innerHTML = [
+          ["Prospects Discovered", analytics.prospects_discovered],
+          ["Companies Researched", analytics.companies_researched],
+          ["Public Contacts Found", analytics.public_contacts_found],
+          ["Emails Generated", analytics.emails_generated],
+          ["Emails Sent", analytics.emails_sent]
+        ].map(([k, v]) => `<div class="jd-kv-row"><span class="jd-kv-key">${k}</span><span class="jd-kv-val">${v}</span></div>`).join("");
+
+        prospectsCard.hidden = false;
+        prospectsList.innerHTML = "";
+        if (!prospects.length) {
+          prospectsList.innerHTML = `<p class="muted">Discovery is running or no prospects found yet. Refresh in a few seconds.</p>`;
+          return;
+        }
+        prospects.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "jd-form-item";
+          row.innerHTML = `
+            <div class="jd-form-info">
+              <strong>${p.company_name}</strong>
+              <p class="muted">${p.website} • ${p.internship_status} • Status: ${p.status}${p.match_score != null ? ` • Match: ${p.match_score}/100` : ""}</p>
+              <p class="muted">${p.contact_email ? `Contact: ${p.contact_email} (${p.contact_confidence})` : `Careers/Contact: ${p.careers_url || p.website}`}</p>
+            </div>
+            <div class="jd-form-actions"></div>
+          `;
+          const actions = row.querySelector(".jd-form-actions");
+
+          const resBtn = document.createElement("button");
+          resBtn.type = "button";
+          resBtn.className = "btn-secondary btn-sm";
+          resBtn.textContent = "Research & Match";
+          resBtn.onclick = async () => {
+            resBtn.disabled = true;
+            resBtn.textContent = "Researching...";
+            try {
+              await window.PebbleAPI.researchOutreachProspect(p.id);
+              await loadCampaignData(activeCampaignId);
+            } finally {
+              resBtn.disabled = false;
+              resBtn.textContent = "Research & Match";
+            }
+          };
+
+          const genBtn = document.createElement("button");
+          genBtn.type = "button";
+          genBtn.className = "btn-primary btn-sm";
+          genBtn.textContent = "Generate Email";
+          genBtn.onclick = async () => {
+            genBtn.disabled = true;
+            genBtn.textContent = "Generating...";
+            try {
+              const d = await window.PebbleAPI.generateOutreachEmail(p.id);
+              activeDraftId = d.id;
+              draftSubject.value = d.subject || "";
+              draftBody.value = d.body || "";
+              draftReason.textContent = d.personalization_reason || "";
+              draftCard.hidden = false;
+              draftCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              await loadCampaignData(activeCampaignId);
+            } catch (err) {
+              statusEl.textContent = err.message || "Failed to generate email.";
+            } finally {
+              genBtn.disabled = false;
+              genBtn.textContent = "Generate Email";
+            }
+          };
+
+          actions.appendChild(resBtn);
+          actions.appendChild(genBtn);
+          prospectsList.appendChild(row);
+        });
+      } catch (err) {
+        statusEl.textContent = err.message || "Could not load campaign data.";
+      }
+    }
+
+    createBtn.addEventListener("click", async () => {
+      const name = $("co-name").value.trim();
+      const objective = $("co-objective").value.trim();
+      if (!name || !objective) {
+        statusEl.textContent = "Campaign name and objective are required.";
+        return;
+      }
+      createBtn.disabled = true;
+      statusEl.textContent = "Creating campaign and starting discovery...";
+      try {
+        const c = await window.PebbleAPI.createOutreachCampaign({
+          campaign_name: name,
+          objective,
+          target_location: $("co-location").value.trim() || null,
+          preferred_technologies: $("co-tech").value.trim() || null,
+          max_prospects: parseInt($("co-max").value, 10) || 10
+        });
+        activeCampaignId = c.id;
+        await window.PebbleAPI.discoverOutreachProspects(c.id);
+        statusEl.textContent = "Discovery started! Loading prospects...";
+        setTimeout(() => loadCampaignData(c.id), 3000);
+      } catch (err) {
+        statusEl.textContent = err.message || "Failed to create campaign.";
+      } finally {
+        createBtn.disabled = false;
+      }
+    });
+
+    saveDraftBtn.addEventListener("click", async () => {
+      if (!activeDraftId) return;
+      await window.PebbleAPI.updateOutreachDraft(activeDraftId, {
+        subject: draftSubject.value,
+        body: draftBody.value
+      });
+      draftStatus.textContent = "Draft saved.";
+    });
+
+    approveSendBtn.addEventListener("click", async () => {
+      if (!activeDraftId) return;
+      approveSendBtn.disabled = true;
+      draftStatus.textContent = "Approving and sending via Gmail...";
+      try {
+        await window.PebbleAPI.updateOutreachDraft(activeDraftId, {
+          subject: draftSubject.value,
+          body: draftBody.value
+        });
+        await window.PebbleAPI.approveOutreachDraft(activeDraftId);
+        await window.PebbleAPI.sendOutreachDraft(activeDraftId);
+        draftStatus.textContent = "Sent via Gmail!";
+        await loadCampaignData(activeCampaignId);
+      } catch (err) {
+        draftStatus.textContent = err.message || "Failed to send.";
+      } finally {
+        approveSendBtn.disabled = false;
       }
     });
   }

@@ -166,6 +166,56 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+    },
+
+    // Cold Outreach Agent
+    createOutreachCampaign(payload) {
+      return request("/outreach/campaigns", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    },
+    getOutreachCampaigns() {
+      return request("/outreach/campaigns");
+    },
+    discoverOutreachProspects(campaignId) {
+      return request(`/outreach/campaigns/${encodeURIComponent(campaignId)}/discover`, {
+        method: "POST"
+      });
+    },
+    getOutreachProspects(campaignId) {
+      return request(`/outreach/campaigns/${encodeURIComponent(campaignId)}/prospects`);
+    },
+    getOutreachAnalytics(campaignId) {
+      return request(`/outreach/campaigns/${encodeURIComponent(campaignId)}/analytics`);
+    },
+    researchOutreachProspect(prospectId) {
+      return request(`/outreach/prospects/${encodeURIComponent(prospectId)}/research`, {
+        method: "POST"
+      });
+    },
+    generateOutreachEmail(prospectId) {
+      return request(`/outreach/prospects/${encodeURIComponent(prospectId)}/generate-email`, {
+        method: "POST"
+      });
+    },
+    updateOutreachDraft(draftId, payload) {
+      return request(`/outreach/drafts/${encodeURIComponent(draftId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    },
+    approveOutreachDraft(draftId) {
+      return request(`/outreach/drafts/${encodeURIComponent(draftId)}/approve`, {
+        method: "POST"
+      });
+    },
+    sendOutreachDraft(draftId) {
+      return request(`/outreach/drafts/${encodeURIComponent(draftId)}/send`, {
+        method: "POST"
+      });
     }
   };
 })();

@@ -50,6 +50,10 @@
             <span class="nav-icon" data-icon="search"></span>
             <span class="nav-text">JD Intelligence</span>
           </button>
+          <button class="nav-link" type="button" data-page="cold-outreach">
+            <span class="nav-icon" data-icon="send"></span>
+            <span class="nav-text">Cold Outreach</span>
+          </button>
           <button class="nav-link" type="button" data-page="applications">
             <span class="nav-icon" data-icon="briefcase"></span>
             <span class="nav-text">Applications</span>
@@ -1027,6 +1031,76 @@
               <div id="jd-suggestions-list" class="jd-suggestions-list"></div>
             </section>
           </div>
+        </section>
+
+        <!-- ==================== COLD OUTREACH ==================== -->
+        <section class="page" id="page-cold-outreach" aria-labelledby="outreach-heading">
+          <div class="page-head">
+            <div>
+              <h1 id="outreach-heading">Cold Outreach Agent</h1>
+              <p class="page-sub">
+                Discover relevant companies, research their work, match against your resume, and send approved cold emails via Gmail.
+              </p>
+            </div>
+          </div>
+
+          <section class="card">
+            <h2>Create Outreach Campaign</h2>
+            <div class="jd-input-grid" style="margin-top:0.75rem;">
+              <div class="field">
+                <label for="co-name">Campaign Name</label>
+                <input id="co-name" type="text" placeholder="e.g. AI/ML Startups India" />
+              </div>
+              <div class="field">
+                <label for="co-location">Target Location</label>
+                <input id="co-location" type="text" placeholder="e.g. India / Bengaluru" />
+              </div>
+              <div class="field">
+                <label for="co-tech">Preferred Technologies</label>
+                <input id="co-tech" type="text" placeholder="e.g. Python, RAG, LLMs, PyTorch" />
+              </div>
+              <div class="field">
+                <label for="co-max">Max Prospects</label>
+                <input id="co-max" type="number" value="10" min="1" max="50" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:0.75rem;">
+              <label for="co-objective">Objective</label>
+              <textarea id="co-objective" rows="2" placeholder="Find AI/ML internship opportunities at early-stage startups..."></textarea>
+            </div>
+            <div class="jd-actions-row">
+              <button type="button" class="btn-primary" id="co-create-btn">Create &amp; Discover Prospects</button>
+              <span class="status-text" id="co-status" role="status" aria-live="polite"></span>
+            </div>
+          </section>
+
+          <section class="card" id="co-analytics-card" hidden style="margin-top:1rem;">
+            <h2>Campaign Progress &amp; Analytics</h2>
+            <div id="co-analytics-grid" class="jd-kv-list" style="margin-top:0.5rem;"></div>
+          </section>
+
+          <section class="card" id="co-prospects-card" hidden style="margin-top:1rem;">
+            <h2>Discovered Prospects</h2>
+            <div id="co-prospects-list" style="margin-top:0.75rem;"></div>
+          </section>
+
+          <section class="card" id="co-draft-card" hidden style="margin-top:1rem;">
+            <h2>Review &amp; Approve Cold Email</h2>
+            <p class="page-sub" id="co-draft-reason"></p>
+            <div class="field" style="margin-top:0.75rem;">
+              <label for="co-draft-subject">Subject</label>
+              <input id="co-draft-subject" type="text" />
+            </div>
+            <div class="field" style="margin-top:0.75rem;">
+              <label for="co-draft-body">Body</label>
+              <textarea id="co-draft-body" rows="8"></textarea>
+            </div>
+            <div class="jd-actions-row">
+              <button type="button" class="btn-secondary" id="co-save-draft-btn">Save Edits</button>
+              <button type="button" class="btn-primary" id="co-approve-send-btn">Approve &amp; Send via Gmail</button>
+              <span class="status-text" id="co-draft-status"></span>
+            </div>
+          </section>
         </section>
 
       </main>

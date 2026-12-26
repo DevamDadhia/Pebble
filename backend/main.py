@@ -50,6 +50,7 @@ from jd_intelligence import (
     analyze_job_description,
     generate_form_assistance
 )
+from routers import outreach as outreach_router
 from reply_classifier import classify_recruiter_reply
 from notifications import notify_new_reply
 
@@ -72,6 +73,7 @@ app = FastAPI(
     title="Pebble AI",
     version="0.3.0"
 )
+app.include_router(outreach_router.router)
 
 
 # =========================================================
