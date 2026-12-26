@@ -45,7 +45,6 @@
     overview: "Overview",
     "new-application": "Email Studio",
     "jd-intelligence": "JD Intelligence",
-    "cold-outreach": "Cold Outreach",
     applications: "Applications",
     replies: "Recruiter Replies",
     "job-boards": "Job Boards",
@@ -1731,7 +1730,6 @@
     updateStepperState();
     bindEvents();
     initJdIntelligence();
-    initColdOutreach();
 
     const initialHash = window.location.hash.replace("#", "");
     if (PAGE_LABELS[initialHash]) {
