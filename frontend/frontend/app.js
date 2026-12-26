@@ -2022,6 +2022,23 @@
           listEl.appendChild(card);
         });
 
+        const copyAllBtn = $("jd-copy-all-btn");
+        if (copyAllBtn) {
+          copyAllBtn.onclick = async () => {
+            const items = Array.from(listEl.querySelectorAll(".jd-suggestion-item"));
+            const formatted = items
+              .map((item) => {
+                const field = item.querySelector("strong")?.textContent || "";
+                const val = item.querySelector("textarea")?.value.trim() || "";
+                return `${field}:\n${val || "[Not provided]"}`;
+              })
+              .join("\n\n");
+            await navigator.clipboard.writeText(formatted);
+            copyAllBtn.textContent = "Copied All!";
+            setTimeout(() => { copyAllBtn.textContent = "Copy All Answers"; }, 1500);
+          };
+        }
+
         assistCard.hidden = false;
         assistCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } catch (err) {
