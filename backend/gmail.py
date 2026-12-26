@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from datetime import datetime
+from html.parser import HTMLParser
 import os
 import json
 import base64
@@ -20,6 +21,10 @@ from googleapiclient.discovery import build
 
 from database import SessionLocal, GmailConnection
 
+
+# =========================================================
+# ENVIRONMENT
+# =========================================================
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -293,6 +298,83 @@ def convert_markdown_to_html(body):
 
 
 # =========================================================
+# HTML TO PLAIN TEXT CONVERTER
+# =========================================================
+
+class EmailPlainTextParser(HTMLParser):
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+
+        if tag == "br":
+            self.parts.append("\n")
+
+        elif tag == "li":
+            self.parts.append("\n• ")
+
+        elif tag in (
+            "p", "div", "h1", "h2", "h3",
+            "h4", "blockquote", "pre"
+        ):
+            self.parts.append("\n\n")
+
+    def handle_endtag(self, tag):
+
+        if tag in (
+            "p", "div", "h1", "h2", "h3",
+            "h4", "blockquote", "pre", "li"
+        ):
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def get_plain_text(self):
+
+        text = "".join(self.parts)
+
+        lines = [
+            line.strip()
+            for line in text.splitlines()
+        ]
+
+        cleaned_lines = []
+        previous_blank = False
+
+        for line in lines:
+
+            if not line:
+                if not previous_blank:
+                    cleaned_lines.append("")
+
+                previous_blank = True
+
+            else:
+                cleaned_lines.append(line)
+                previous_blank = False
+
+        return "\n".join(cleaned_lines).strip()
+
+
+# =========================================================
+# MARKDOWN TO PLAIN TEXT EMAIL
+# =========================================================
+
+def convert_markdown_to_plain_text(body):
+
+    html_body = convert_markdown_to_html(body)
+
+    parser = EmailPlainTextParser()
+    parser.feed(html_body)
+    parser.close()
+
+    return parser.get_plain_text()
+
+
+# =========================================================
 # SEND FORMATTED EMAIL
 # =========================================================
 
@@ -300,8 +382,11 @@ def send_email(user_id, to, subject, body):
 
     service = get_gmail_service(user_id)
 
-    # Convert generated Markdown into HTML
+    # Generate HTML email
     html_body = convert_markdown_to_html(body)
+
+    # Generate clean plain-text alternative
+    plain_body = convert_markdown_to_plain_text(body)
 
     # Create multipart email
     message = MIMEMultipart("alternative")
@@ -309,14 +394,14 @@ def send_email(user_id, to, subject, body):
     message["to"] = to
     message["subject"] = subject
 
-    # Plain-text fallback
+    # Plain-text version
     plain_part = MIMEText(
-        body,
+        plain_body,
         "plain",
         "utf-8"
     )
 
-    # Formatted HTML version
+    # HTML formatted version
     html_part = MIMEText(
         html_body,
         "html",
