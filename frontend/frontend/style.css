@@ -2664,6 +2664,65 @@ textarea { resize: vertical; }
 /* =========================================================
    JD INTELLIGENCE & FORM ASSISTANCE
    ========================================================= */
+@keyframes jdFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.jd-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.jd-hero-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 220px;
+}
+
+.jd-hero-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.jd-hero-chip:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.jd-hero-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  flex-shrink: 0;
+}
+
+.jd-input-card {
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
 .jd-input-grid {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -2678,23 +2737,44 @@ textarea { resize: vertical; }
 
 .jd-dropzone {
   border: 2px dashed var(--border, #d0d7de);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 1.25rem;
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
-  min-height: 180px;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  min-height: 185px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
+}
+
+.jd-dropzone-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--accent, #6366f1);
+  margin-bottom: 0.25rem;
+  transition: transform 0.25s ease, background 0.25s ease;
 }
 
 .jd-dropzone:hover,
 .jd-dropzone.is-dragover {
-  border-color: var(--accent, #2563eb);
-  background: rgba(37, 99, 235, 0.04);
+  border-color: var(--accent, #6366f1);
+  background: rgba(99, 102, 241, 0.05);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.1);
+}
+
+.jd-dropzone:hover .jd-dropzone-icon,
+.jd-dropzone.is-dragover .jd-dropzone-icon {
+  transform: translateY(-3px) scale(1.06);
+  background: rgba(99, 102, 241, 0.16);
 }
 
 .jd-dropzone-title {
@@ -2731,11 +2811,21 @@ textarea { resize: vertical; }
   flex-wrap: wrap;
 }
 
+.jd-analyze-cta {
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.jd-analyze-cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+}
+
 .jd-results-container {
   margin-top: 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  animation: jdFadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .jd-cards-grid {
@@ -2744,9 +2834,23 @@ textarea { resize: vertical; }
   gap: 1rem;
 }
 
+.jd-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  animation: jdFadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jd-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  border-color: rgba(99, 102, 241, 0.28);
+}
+
 .jd-card h2 {
   font-size: 1.05rem;
   margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .jd-kv-list {
