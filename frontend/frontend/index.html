@@ -926,73 +926,112 @@
         </footer>
         <!-- ==================== JD INTELLIGENCE ==================== -->
         <section class="page" id="page-jd-intelligence" aria-labelledby="jd-intel-heading">
-          <div class="hero-card jd-hero-card anim-stagger" style="--stagger:0">
-            <div class="hero-content">
-              <div class="hero-meta-row">
-                <span class="hero-date-pill">AI-POWERED EXTRACTION</span>
-                <span class="hero-badge-pill">Multimodal &amp; Form Assist</span>
-              </div>
-              <h1 id="jd-intel-heading">Decode any job post, <span class="hero-highlight">in seconds.</span></h1>
-              <p class="hero-sub">
+          <div class="jd-hero-card anim-stagger" style="--stagger:0">
+            <div class="jd-hero-left">
+              <span class="jd-hero-pill">✦ PEBBLE AI</span>
+              <h1 id="jd-intel-heading">Decode any job post, <span class="jd-hero-accent">in seconds.</span></h1>
+              <p class="jd-hero-sub">
                 Paste a job description or drop a screenshot to extract key requirements, detect external application forms, and generate resume-grounded answers.
               </p>
             </div>
             <div class="jd-hero-highlights">
               <div class="jd-hero-chip">
-                <span class="jd-hero-chip-dot"></span>
+                <span class="jd-chip-icon jd-chip-purple" aria-hidden="true">💼</span>
                 <span>Skills &amp; Role Breakdown</span>
               </div>
               <div class="jd-hero-chip">
-                <span class="jd-hero-chip-dot"></span>
+                <span class="jd-chip-icon jd-chip-teal" aria-hidden="true">🔗</span>
                 <span>Screenshot OCR &amp; Vision</span>
               </div>
               <div class="jd-hero-chip">
-                <span class="jd-hero-chip-dot"></span>
+                <span class="jd-chip-icon jd-chip-amber" aria-hidden="true">⚡</span>
                 <span>1-Click Form Answers</span>
               </div>
             </div>
           </div>
 
-          <section class="card jd-input-card anim-stagger" style="--stagger:1">
-            <div class="jd-input-grid">
-              <div class="field">
-                <label for="jd-intel-text">Paste Job Description</label>
+          <div class="jd-input-grid anim-stagger" style="--stagger:1">
+            <section class="card jd-panel-card">
+              <div class="jd-panel-head">
+                <div class="jd-panel-title">
+                  <span class="jd-panel-icon" aria-hidden="true">📄</span>
+                  <span>Paste Job Description</span>
+                </div>
+                <span class="jd-char-pill">✦ 5000 characters max</span>
+              </div>
+              <div class="jd-textarea-wrap">
                 <textarea
                   id="jd-intel-text"
-                  rows="8"
+                  rows="7"
+                  maxlength="5000"
                   placeholder="Paste the complete job description here..."
                 ></textarea>
               </div>
+              <div class="jd-actions-row">
+                <button type="button" class="btn-primary jd-analyze-cta" id="jd-analyze-btn">
+                  ✨ Analyze Job Description →
+                </button>
+                <span class="status-text" id="jd-analyze-status" role="status" aria-live="polite"></span>
+              </div>
+            </section>
 
-              <div class="field">
-                <label for="jd-intel-image">Or Upload Job Description Screenshot</label>
-                <div class="jd-dropzone" id="jd-dropzone">
-                  <input
-                    id="jd-intel-image"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    hidden
-                  />
-                  <div class="jd-dropzone-icon" aria-hidden="true">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  </div>
-                  <p class="jd-dropzone-title">Click to upload or drag &amp; drop</p>
-                  <p class="jd-dropzone-sub">Supported formats: PNG, JPEG, WEBP (max 5 MB)</p>
-                  <div id="jd-image-preview-wrap" class="jd-image-preview-wrap" hidden>
-                    <img id="jd-image-preview" alt="Uploaded job description preview" />
-                    <button type="button" class="btn-ghost btn-sm" id="jd-clear-image">Remove image</button>
-                  </div>
+            <section class="card jd-panel-card">
+              <div class="jd-panel-head">
+                <div class="jd-panel-title">
+                  <span class="jd-panel-icon" aria-hidden="true">🖼️</span>
+                  <span>Or Upload Job Description Screenshot</span>
                 </div>
               </div>
-            </div>
+              <div class="jd-dropzone" id="jd-dropzone">
+                <input
+                  id="jd-intel-image"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                />
+                <div class="jd-dropzone-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <p class="jd-dropzone-title">Click to upload or drag &amp; drop</p>
+                <p class="jd-dropzone-sub">Supported formats: PNG, JPEG, WEBP (max 5 MB)</p>
+                <div id="jd-image-preview-wrap" class="jd-image-preview-wrap" hidden>
+                  <img id="jd-image-preview" alt="Uploaded job description preview" />
+                  <button type="button" class="btn-ghost btn-sm" id="jd-clear-image">Remove image</button>
+                </div>
+              </div>
+            </section>
+          </div>
 
-            <div class="jd-actions-row">
-              <button type="button" class="btn-primary jd-analyze-cta" id="jd-analyze-btn">
-                Analyze Job Description
-              </button>
-              <span class="status-text" id="jd-analyze-status" role="status" aria-live="polite"></span>
+          <div class="jd-feature-strip anim-stagger" style="--stagger:2">
+            <div class="jd-feature-card">
+              <span class="jd-feature-icon jd-feat-purple" aria-hidden="true">⚡</span>
+              <div>
+                <strong>Extract Requirements</strong>
+                <span>Find key skills &amp; tools</span>
+              </div>
             </div>
-          </section>
+            <div class="jd-feature-card">
+              <span class="jd-feature-icon jd-feat-blue" aria-hidden="true">🔗</span>
+              <div>
+                <strong>Get Application Links</strong>
+                <span>Apply directly</span>
+              </div>
+            </div>
+            <div class="jd-feature-card">
+              <span class="jd-feature-icon jd-feat-green" aria-hidden="true">✓</span>
+              <div>
+                <strong>Analyze Fit</strong>
+                <span>Match with your resume</span>
+              </div>
+            </div>
+            <div class="jd-feature-card">
+              <span class="jd-feature-icon jd-feat-pink" aria-hidden="true">🚀</span>
+              <div>
+                <strong>Apply Faster</strong>
+                <span>Stay ahead in your career</span>
+              </div>
+            </div>
+          </div>
 
           <div id="jd-results-container" class="jd-results-container" hidden>
             <div class="jd-cards-grid">
