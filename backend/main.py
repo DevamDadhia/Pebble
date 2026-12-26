@@ -5,10 +5,12 @@ from pathlib import Path
 import tempfile
 from dotenv import load_dotenv
 
+from typing import List, Optional
 from fastapi import (
     FastAPI,
     UploadFile,
     File,
+    Form,
     HTTPException,
     Request
 )
@@ -44,6 +46,10 @@ from rag import (
 )
 
 from email_generator import generate_application_email
+from jd_intelligence import (
+    analyze_job_description,
+    generate_form_assistance
+)
 from reply_classifier import classify_recruiter_reply
 from notifications import notify_new_reply
 
@@ -1122,6 +1128,82 @@ def mark_all_notifications_as_read(request: Request):
 
     finally:
         db.close()
+
+
+# =========================================================
+# JD INTELLIGENCE & APPLICATION FORM ASSISTANCE
+# =========================================================
+
+class FormAssistRequest(BaseModel):
+    job_description: str = Field(..., min_length=1)
+    form_url: str = Field(..., min_length=1)
+    form_name: Optional[str] = "Application Form"
+    questions: Optional[List[str]] = None
+
+
+@app.post("/jd/analyze")
+async def analyze_jd_endpoint(
+    request: Request,
+    job_description: Optional[str] = Form(None),
+    image: Optional[UploadFile] = File(None)
+):
+    get_current_user(request)
+
+    image_bytes = None
+    if image is not None:
+        image_bytes = await image.read()
+        if not image_bytes:
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded image file is empty."
+            )
+
+    try:
+        result = analyze_job_description(
+            text=job_description,
+            image_bytes=image_bytes
+        )
+        return result.model_dump()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    except Exception:
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to analyze job description."
+        )
+
+
+@app.post("/jd/form-assist")
+def form_assist_endpoint(
+    payload: FormAssistRequest,
+    request: Request
+):
+    current_user = get_current_user(request)
+
+    try:
+        result = generate_form_assistance(
+            user_id=current_user["id"],
+            user_name=current_user.get("name"),
+            user_email=current_user.get("email"),
+            job_description=payload.job_description,
+            form_url=payload.form_url,
+            form_name=payload.form_name or "Application Form",
+            questions=payload.questions
+        )
+        return result.model_dump()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    except Exception:
+        traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to generate form assistance."
+        )
 
 
 # =========================================================

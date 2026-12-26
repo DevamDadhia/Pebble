@@ -143,6 +143,29 @@
       return request("/notifications/read-all", {
         method: "POST"
       });
+    },
+
+    // JD Intelligence & Form Assistance
+    analyzeJobDescription({ text = "", imageFile = null }) {
+      const formData = new FormData();
+      if (text && text.trim()) {
+        formData.append("job_description", text.trim());
+      }
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+      return request("/jd/analyze", {
+        method: "POST",
+        body: formData
+      });
+    },
+
+    generateFormAnswers(payload) {
+      return request("/jd/form-assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
     }
   };
 })();

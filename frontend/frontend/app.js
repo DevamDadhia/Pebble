@@ -44,6 +44,7 @@
   const PAGE_LABELS = {
     overview: "Overview",
     "new-application": "Email Studio",
+    "jd-intelligence": "JD Intelligence",
     applications: "Applications",
     replies: "Recruiter Replies",
     "job-boards": "Job Boards",
@@ -1728,6 +1729,7 @@
     updateDiagnosticsUI();
     updateStepperState();
     bindEvents();
+    initJdIntelligence();
 
     const initialHash = window.location.hash.replace("#", "");
     if (PAGE_LABELS[initialHash]) {
@@ -1736,6 +1738,327 @@
 
     refreshAllData(false);
     startNotificationPolling();
+  }
+
+  // =========================================================
+  // JD INTELLIGENCE & APPLICATION FORM ASSISTANCE
+  // =========================================================
+  function initJdIntelligence() {
+    const textInput = $("jd-intel-text");
+    const fileInput = $("jd-intel-image");
+    const dropzone = $("jd-dropzone");
+    const previewWrap = $("jd-image-preview-wrap");
+    const previewImg = $("jd-image-preview");
+    const clearBtn = $("jd-clear-image");
+    const analyzeBtn = $("jd-analyze-btn");
+    const statusEl = $("jd-analyze-status");
+    const resultsContainer = $("jd-results-container");
+    const assistCard = $("jd-form-assist-card");
+
+    if (!analyzeBtn || !textInput || !fileInput) return;
+
+    let selectedImageFile = null;
+    let lastExtractedJd = "";
+
+    function setImageFile(file) {
+      if (!file) return;
+      const allowed = ["image/png", "image/jpeg", "image/webp"];
+      if (!allowed.includes(file.type)) {
+        statusEl.textContent = "Unsupported format. Use PNG, JPEG, or WEBP.";
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        statusEl.textContent = "Image exceeds 5 MB limit.";
+        return;
+      }
+      selectedImageFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewWrap.hidden = false;
+      };
+      reader.readAsDataURL(file);
+      statusEl.textContent = "";
+    }
+
+    dropzone.addEventListener("click", (e) => {
+      if (e.target === clearBtn) return;
+      fileInput.click();
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("is-dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("is-dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("is-dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        setImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        setImageFile(fileInput.files[0]);
+      }
+    });
+
+    clearBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      selectedImageFile = null;
+      fileInput.value = "";
+      previewImg.src = "";
+      previewWrap.hidden = true;
+    });
+
+    function renderBulletList(el, items, emptyText) {
+      el.innerHTML = "";
+      if (!items || !items.length) {
+        const li = document.createElement("li");
+        li.className = "muted";
+        li.textContent = emptyText;
+        el.appendChild(li);
+        return;
+      }
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        el.appendChild(li);
+      });
+    }
+
+    function renderSkillGroup(container, title, items) {
+      if (!items || !items.length) return;
+      const wrap = document.createElement("div");
+      wrap.className = "jd-skill-group";
+      const label = document.createElement("strong");
+      label.textContent = title;
+      const tags = document.createElement("div");
+      tags.className = "jd-tags";
+      items.forEach((s) => {
+        const span = document.createElement("span");
+        span.className = "jd-tag";
+        span.textContent = s;
+        tags.appendChild(span);
+      });
+      wrap.appendChild(label);
+      wrap.appendChild(tags);
+      container.appendChild(wrap);
+    }
+
+    function renderAnalysis(data) {
+      lastExtractedJd = data.extracted_jd_text || textInput.value.trim();
+
+      // 1. Role Overview
+      const ro = data.role_overview || {};
+      const roEl = $("jd-role-overview");
+      roEl.innerHTML = "";
+      [
+        ["Job Title", ro.job_title],
+        ["Company", ro.company_name],
+        ["Type", ro.employment_type],
+        ["Location", ro.location],
+        ["Duration", ro.duration],
+        ["Work Mode", ro.work_mode]
+      ].forEach(([k, v]) => {
+        const row = document.createElement("div");
+        row.className = "jd-kv-row";
+        row.innerHTML = `<span class="jd-kv-key"></span><span class="jd-kv-val"></span>`;
+        row.querySelector(".jd-kv-key").textContent = k;
+        row.querySelector(".jd-kv-val").textContent = v || "Not specified";
+        roEl.appendChild(row);
+      });
+
+      // 2. Required Skills
+      const reqEl = $("jd-required-skills");
+      reqEl.innerHTML = "";
+      const rs = data.required_skills || {};
+      renderSkillGroup(reqEl, "Programming Languages", rs.programming_languages);
+      renderSkillGroup(reqEl, "Technical Skills", rs.technical_skills);
+      renderSkillGroup(reqEl, "Frameworks & Libraries", rs.frameworks_and_libraries);
+      renderSkillGroup(reqEl, "Tools & Technologies", rs.tools_and_technologies);
+      renderSkillGroup(reqEl, "Education", rs.educational_qualifications);
+      if (rs.required_experience && rs.required_experience !== "Not specified") {
+        const exp = document.createElement("p");
+        exp.className = "jd-exp-note";
+        exp.textContent = `Experience: ${rs.required_experience}`;
+        reqEl.appendChild(exp);
+      }
+      if (!reqEl.children.length) {
+        reqEl.innerHTML = `<p class="muted">No specific required skills listed.</p>`;
+      }
+
+      // 3. Preferred Skills
+      const prefEl = $("jd-preferred-skills");
+      prefEl.innerHTML = "";
+      renderSkillGroup(prefEl, "Optional / Good to Have", rs.preferred_skills);
+      if (!prefEl.children.length) {
+        prefEl.innerHTML = `<p class="muted">No optional or preferred skills listed.</p>`;
+      }
+
+      // 4-6. Lists
+      renderBulletList($("jd-responsibilities"), data.responsibilities, "No responsibilities extracted.");
+      renderBulletList($("jd-app-requirements"), data.application_requirements, "No specific submission requirements listed.");
+      renderBulletList($("jd-instructions"), data.important_instructions, "No special instructions detected.");
+
+      // 7. External Application Forms
+      const formsEl = $("jd-forms-list");
+      formsEl.innerHTML = "";
+      assistCard.hidden = true;
+      const forms = data.external_application_forms || [];
+
+      if (!forms.length) {
+        formsEl.innerHTML = `<p class="muted">No external application form was detected in this job description.</p>`;
+      } else {
+        forms.forEach((form) => {
+          const item = document.createElement("div");
+          item.className = "jd-form-item";
+
+          const info = document.createElement("div");
+          info.className = "jd-form-info";
+          const title = document.createElement("strong");
+          title.textContent = form.portal_name || "Application Form";
+          if (!form.verified) {
+            const badge = document.createElement("span");
+            badge.className = "jd-unverified-badge";
+            badge.textContent = "Unverified URL";
+            title.appendChild(badge);
+          }
+          const purpose = document.createElement("p");
+          purpose.className = "muted";
+          purpose.textContent = form.purpose || "";
+          const urlText = document.createElement("code");
+          urlText.className = "jd-form-url";
+          urlText.textContent = form.url;
+
+          info.appendChild(title);
+          info.appendChild(purpose);
+          info.appendChild(urlText);
+
+          const actions = document.createElement("div");
+          actions.className = "jd-form-actions";
+
+          if (form.verified) {
+            const openLink = document.createElement("a");
+            openLink.href = form.url;
+            openLink.target = "_blank";
+            openLink.rel = "noopener noreferrer";
+            openLink.className = "btn-secondary btn-sm";
+            openLink.textContent = "Open Application Form";
+            actions.appendChild(openLink);
+          }
+
+          const assistBtn = document.createElement("button");
+          assistBtn.type = "button";
+          assistBtn.className = "btn-primary btn-sm";
+          assistBtn.textContent = "Help Me Fill This Form";
+          assistBtn.addEventListener("click", () => handleFormAssist(form, assistBtn));
+          actions.appendChild(assistBtn);
+
+          item.appendChild(info);
+          item.appendChild(actions);
+          formsEl.appendChild(item);
+        });
+      }
+
+      resultsContainer.hidden = false;
+    }
+
+    async function handleFormAssist(form, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Generating...";
+      try {
+        const res = await window.PebbleAPI.generateFormAnswers({
+          job_description: lastExtractedJd,
+          form_url: form.url,
+          form_name: form.portal_name || "Application Form"
+        });
+
+        const missingEl = $("jd-missing-info");
+        if (res.missing_information && res.missing_information.length) {
+          missingEl.hidden = false;
+          missingEl.innerHTML = `<strong>Missing from your resume/profile:</strong> ${res.missing_information.join(", ")}`;
+        } else {
+          missingEl.hidden = true;
+        }
+
+        const listEl = $("jd-suggestions-list");
+        listEl.innerHTML = "";
+        (res.suggestions || []).forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "jd-suggestion-item";
+
+          const header = document.createElement("div");
+          header.className = "jd-suggestion-head";
+          const label = document.createElement("strong");
+          label.textContent = s.field_name;
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-ghost btn-sm";
+          copyBtn.textContent = "Copy";
+
+          const textarea = document.createElement("textarea");
+          textarea.rows = s.suggested_answer && s.suggested_answer.length > 90 ? 3 : 2;
+          textarea.value = s.suggested_answer || "";
+          textarea.placeholder = s.note || "Not found in resume — enter manually";
+
+          copyBtn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(textarea.value);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+          });
+
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          card.appendChild(header);
+          card.appendChild(textarea);
+          listEl.appendChild(card);
+        });
+
+        assistCard.hidden = false;
+        assistCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (err) {
+        statusEl.textContent = err.message || "Could not generate form answers.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    analyzeBtn.addEventListener("click", async () => {
+      const text = textInput.value.trim();
+      if (!text && !selectedImageFile) {
+        statusEl.textContent = "Please paste a job description or upload a screenshot.";
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Analyzing...";
+      statusEl.textContent = selectedImageFile
+        ? "Extracting text from screenshot and analyzing..."
+        : "Analyzing job description...";
+
+      try {
+        const result = await window.PebbleAPI.analyzeJobDescription({
+          text,
+          imageFile: selectedImageFile
+        });
+        renderAnalysis(result);
+        statusEl.textContent = "Analysis complete.";
+      } catch (err) {
+        statusEl.textContent = err.message || "Failed to analyze job description.";
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "Analyze Job Description";
+      }
+    });
   }
 
   init();

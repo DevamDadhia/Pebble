@@ -46,6 +46,10 @@
             <span class="nav-icon" data-icon="sparkles"></span>
             <span class="nav-text">Email Studio</span>
           </button>
+          <button class="nav-link" type="button" data-page="jd-intelligence">
+            <span class="nav-icon" data-icon="search"></span>
+            <span class="nav-text">JD Intelligence</span>
+          </button>
           <button class="nav-link" type="button" data-page="applications">
             <span class="nav-icon" data-icon="briefcase"></span>
             <span class="nav-text">Applications</span>
@@ -920,6 +924,108 @@
           <span class="footer-brand">PEBBLE AI</span>
           <span>Human-in-the-loop internship application automation · FastAPI + Groq + ChromaDB</span>
         </footer>
+        <!-- ==================== JD INTELLIGENCE ==================== -->
+        <section class="page" id="page-jd-intelligence" aria-labelledby="jd-intel-heading">
+          <div class="page-head">
+            <div>
+              <h1 id="jd-intel-heading">JD Intelligence</h1>
+              <p class="page-sub">
+                Paste a job description or upload a screenshot to extract requirements, detect application forms, and prepare tailored answers.
+              </p>
+            </div>
+          </div>
+
+          <section class="card jd-input-card">
+            <div class="jd-input-grid">
+              <div class="field">
+                <label for="jd-intel-text">Paste Job Description</label>
+                <textarea
+                  id="jd-intel-text"
+                  rows="8"
+                  placeholder="Paste the complete job description here..."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="jd-intel-image">Or Upload Job Description Screenshot</label>
+                <div class="jd-dropzone" id="jd-dropzone">
+                  <input
+                    id="jd-intel-image"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    hidden
+                  />
+                  <p class="jd-dropzone-title">Click to upload or drag &amp; drop</p>
+                  <p class="jd-dropzone-sub">Supported formats: PNG, JPEG, WEBP (max 5 MB)</p>
+                  <div id="jd-image-preview-wrap" class="jd-image-preview-wrap" hidden>
+                    <img id="jd-image-preview" alt="Uploaded job description preview" />
+                    <button type="button" class="btn-ghost btn-sm" id="jd-clear-image">Remove image</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="jd-actions-row">
+              <button type="button" class="btn-primary" id="jd-analyze-btn">
+                Analyze Job Description
+              </button>
+              <span class="status-text" id="jd-analyze-status" role="status" aria-live="polite"></span>
+            </div>
+          </section>
+
+          <div id="jd-results-container" class="jd-results-container" hidden>
+            <div class="jd-cards-grid">
+              <section class="card jd-card">
+                <h2>1. Role Overview</h2>
+                <div id="jd-role-overview" class="jd-kv-list"></div>
+              </section>
+
+              <section class="card jd-card">
+                <h2>2. Required Skills</h2>
+                <div id="jd-required-skills" class="jd-list-block"></div>
+              </section>
+
+              <section class="card jd-card">
+                <h2>3. Preferred Skills</h2>
+                <div id="jd-preferred-skills" class="jd-list-block"></div>
+              </section>
+
+              <section class="card jd-card">
+                <h2>4. Responsibilities</h2>
+                <ul id="jd-responsibilities" class="jd-bullet-list"></ul>
+              </section>
+
+              <section class="card jd-card">
+                <h2>5. Application Requirements</h2>
+                <ul id="jd-app-requirements" class="jd-bullet-list"></ul>
+              </section>
+
+              <section class="card jd-card">
+                <h2>6. Important Instructions</h2>
+                <ul id="jd-instructions" class="jd-bullet-list"></ul>
+              </section>
+            </div>
+
+            <section class="card jd-card jd-forms-card">
+              <h2>7. External Application Forms</h2>
+              <div id="jd-forms-list"></div>
+            </section>
+
+            <section class="card jd-card" id="jd-form-assist-card" hidden>
+              <div class="jd-assist-head">
+                <div>
+                  <h2>Application Form Assistance</h2>
+                  <p class="page-sub" id="jd-assist-subtitle">
+                    Review, edit, and copy resume-grounded answers into the external form.
+                  </p>
+                </div>
+              </div>
+              <div id="jd-missing-info" class="jd-missing-box" hidden></div>
+              <div id="jd-suggestions-list" class="jd-suggestions-list"></div>
+            </section>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
