@@ -111,6 +111,7 @@ app.add_middleware(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://pebble-halcyon7.vercel.app",
         "https://pebble-git-main-halcyon7.vercel.app",
         "https://pebble-jc75jbgt8-halcyon7.vercel.app"
     ],
