@@ -95,7 +95,19 @@
         classifications, and in-app notifications in <strong>Supabase PostgreSQL</strong>.
       </p>
 
-      <h2>2. Third-Party Service Providers</h2>
+      <h2>2. Google API Services User Data Policy (Limited Use)</h2>
+      <p>
+        Pebble AI's use and transfer to any other app of information received from Google APIs will adhere to
+        the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.
+      </p>
+      <ul>
+        <li>Google and Gmail user data is used strictly to provide and improve Pebble AI's user-facing features (sending user-approved application emails and monitoring recruiter replies for your tracked applications).</li>
+        <li>Pebble AI does <strong>not</strong> sell Google user data, use it for advertising, or transfer it to third parties except as necessary to provide the service (such as passing email/reply text to our AI provider for reply classification or email drafting), to comply with applicable law, or with your explicit consent.</li>
+        <li>Humans do not read your Gmail messages unless you provide explicit consent for support, it is necessary for security purposes (such as investigating abuse), or it is required to comply with applicable law.</li>
+      </ul>
+
+      <h2>3. Third-Party Service Providers</h2>
       <p>Pebble AI relies on the following third-party services to operate:</p>
       <ul>
         <li><strong>Google (OAuth &amp; Gmail API):</strong> Used for user authentication and, when connected, sending approved emails and reading recruiter replies.</li>
@@ -103,14 +115,14 @@
         <li><strong>Groq API:</strong> Used to generate email drafts, analyze job description text, extract text from job description screenshots, and classify recruiter replies.</li>
       </ul>
 
-      <h2>3. Security Measures</h2>
+      <h2>4. Security Measures</h2>
       <p>
         Gmail OAuth credentials (access tokens, refresh tokens, and related metadata) are encrypted at rest
         using Fernet symmetric encryption before being stored in Supabase PostgreSQL. Access to your account
         and stored records is scoped to your authenticated session.
       </p>
 
-      <h2>4. Data Retention &amp; Deletion</h2>
+      <h2>5. Data Retention &amp; Deletion</h2>
       <p>
         Your account records, application history, resume files, and resume embeddings remain stored in
         Supabase while your account is active. Uploading a new resume replaces your previous resume chunks in
@@ -123,13 +135,13 @@
         and we will process your deletion request manually.
       </p>
 
-      <h2>5. Your Rights</h2>
+      <h2>6. Your Rights</h2>
       <p>
         You may disconnect your Gmail account at any time in the app, revoke Pebble AI's access from your
         Google Account permissions settings, or contact us to request access to or deletion of your stored data.
       </p>
 
-      <h2>6. Contact Information</h2>
+      <h2>7. Contact Information</h2>
       <p>
         If you have questions about this Privacy Policy or wish to request data deletion, contact:
         <a href="mailto:privacy@pebbleai.app">privacy@pebbleai.app</a>.
