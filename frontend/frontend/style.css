@@ -1,3 +1,8 @@
+/* ==========================================================================
+   Pebble AI — Design System & Application Styles
+   Inspired by Linear, Stripe, Notion, and Raycast
+   ========================================================================== */
+
 /* Footer */
 .app-footer {
   display: flex;
@@ -28,8 +33,6 @@
   color: var(--accent);
   text-decoration: underline;
 }
-   Inspired by Linear, Stripe, Notion, and Raycast
-   ========================================================================== */
 
 :root {
   /* Palette — Refined Atmospheric Light Theme + Indigo/Violet Accent */
