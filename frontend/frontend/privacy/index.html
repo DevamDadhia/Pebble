@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Pebble AI</title>
+  <meta name="description" content="Privacy Policy for Pebble AI explaining Google OAuth, Gmail permissions, resume processing, Supabase storage, Groq API usage, and data handling." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../legal.css" />
+</head>
+<body class="legal-body">
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a class="legal-brand" href="../" aria-label="Pebble AI home">
+        <span class="legal-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="20" height="20" fill="none">
+            <path d="M8 21.5V10.5C8 7.462 10.462 5 13.5 5H16C19.314 5 22 7.686 22 11C22 14.314 19.314 17 16 17H12.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="13.5" cy="11" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="legal-brand-name">Pebble <span class="legal-brand-accent">AI</span></span>
+      </a>
+      <nav class="legal-nav" aria-label="Legal navigation">
+        <a href="../">App</a>
+        <a href="../privacy/" aria-current="page">Privacy Policy</a>
+        <a href="../terms/">Terms of Service</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <article class="legal-card">
+      <span class="legal-eyebrow">Legal</span>
+      <h1 class="legal-title">Privacy Policy</h1>
+      <p class="legal-meta">Last updated: December 27, 2026</p>
+
+      <p>
+        Pebble AI is an internship and job application workflow assistant that helps you draft outreach emails,
+        analyze job descriptions, and track recruiter replies. This Privacy Policy explains what information
+        Pebble AI collects, why it is collected, how and where it is processed, and which third-party services
+        receive it.
+      </p>
+
+      <div class="legal-callout">
+        <strong>Important:</strong> Pebble AI processes and stores your data on backend servers and third-party
+        cloud infrastructure (including Supabase and the Groq API). Data is <strong>not</strong> processed
+        exclusively on your local device.
+      </div>
+
+      <h2>1. Information We Collect</h2>
+      <h3>Google Account &amp; Profile Information</h3>
+      <p>
+        When you sign in with Google OAuth, Pebble AI receives your basic Google profile information
+        (such as your name, email address, Google account identifier, and profile picture URL if available)
+        to create and authenticate your Pebble AI account.
+      </p>
+
+      <h3>Gmail OAuth Permissions (<code>gmail.modify</code>)</h3>
+      <p>
+        If you choose to connect your Gmail account, Pebble AI requests the
+        <code>https://www.googleapis.com/auth/gmail.modify</code> OAuth scope. Pebble AI uses this permission
+        for two specific purposes:
+      </p>
+      <ul>
+        <li><strong>Sending approved emails:</strong> Sending application or outreach emails that you explicitly review and approve inside Pebble AI.</li>
+        <li><strong>Monitoring recruiter replies:</strong> Reading incoming replies in Gmail threads associated with your tracked applications so Pebble AI can classify responses and notify you.</li>
+      </ul>
+      <p>
+        Pebble AI does not use your Gmail data for advertising, and you can disconnect your Gmail account at any
+        time from the <strong>Account &amp; Gmail</strong> settings page.
+      </p>
+
+      <h3>Resume Uploads, Text &amp; Vector Embeddings</h3>
+      <p>
+        When you upload a resume (PDF), it is sent to the Pebble AI backend, temporarily written to disk during
+        extraction, and uploaded to private <strong>Supabase Storage</strong>. Pebble AI extracts text from your
+        resume, splits it into chunks, generates 384-dimensional vector embeddings on the backend, and stores
+        those chunks and embeddings in <strong>Supabase PostgreSQL</strong> with <code>pgvector</code> so
+        relevant resume details can be retrieved when drafting emails or answering application form questions.
+      </p>
+
+      <h3>Job Description Text &amp; Screenshots</h3>
+      <p>
+        When you paste a job description or upload a job description screenshot, Pebble AI sends that text or
+        image to the backend and to the <strong>Groq API</strong> (including Groq Vision for screenshots) to
+        extract structured role requirements, instructions, and form-assistance suggestions.
+      </p>
+
+      <h3>Application &amp; Outreach Records</h3>
+      <p>
+        Pebble AI stores records of your job applications, generated and sent outreach emails, recruiter reply
+        classifications, and in-app notifications in <strong>Supabase PostgreSQL</strong>.
+      </p>
+
+      <h2>2. Third-Party Service Providers</h2>
+      <p>Pebble AI relies on the following third-party services to operate:</p>
+      <ul>
+        <li><strong>Google (OAuth &amp; Gmail API):</strong> Used for user authentication and, when connected, sending approved emails and reading recruiter replies.</li>
+        <li><strong>Supabase (PostgreSQL, pgvector, and Storage):</strong> Used to store user accounts, encrypted Gmail credentials, application records, reply logs, notifications, resume files, and resume vector embeddings.</li>
+        <li><strong>Groq API:</strong> Used to generate email drafts, analyze job description text, extract text from job description screenshots, and classify recruiter replies.</li>
+      </ul>
+
+      <h2>3. Security Measures</h2>
+      <p>
+        Gmail OAuth credentials (access tokens, refresh tokens, and related metadata) are encrypted at rest
+        using Fernet symmetric encryption before being stored in Supabase PostgreSQL. Access to your account
+        and stored records is scoped to your authenticated session.
+      </p>
+
+      <h2>4. Data Retention &amp; Deletion</h2>
+      <p>
+        Your account records, application history, resume files, and resume embeddings remain stored in
+        Supabase while your account is active. Uploading a new resume replaces your previous resume chunks in
+        the vector database, and disconnecting Gmail removes your active Gmail connection.
+      </p>
+      <p>
+        <strong>Current limitation:</strong> Pebble AI does not currently provide an automated self-service
+        "Delete Account" or full data-purge button inside the application. If you would like your account,
+        resumes, embeddings, or application records deleted, please contact us using the email address below
+        and we will process your deletion request manually.
+      </p>
+
+      <h2>5. Your Rights</h2>
+      <p>
+        You may disconnect your Gmail account at any time in the app, revoke Pebble AI's access from your
+        Google Account permissions settings, or contact us to request access to or deletion of your stored data.
+      </p>
+
+      <h2>6. Contact Information</h2>
+      <p>
+        If you have questions about this Privacy Policy or wish to request data deletion, contact:
+        <a href="mailto:privacy@pebbleai.app">privacy@pebbleai.app</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="legal-footer">
+    <span>Pebble AI</span>
+    <div class="legal-footer-links">
+      <a href="../">Home</a>
+      <a href="../privacy/">Privacy Policy</a>
+      <a href="../terms/">Terms of Service</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,5 +1,33 @@
-/* ==========================================================================
-   Pebble AI — Design System & Application Styles
+/* Footer */
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.app-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-footer-links a {
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.app-footer-links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
    Inspired by Linear, Stripe, Notion, and Raycast
    ========================================================================== */
 
